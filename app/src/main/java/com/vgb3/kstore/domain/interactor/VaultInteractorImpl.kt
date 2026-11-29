@@ -41,7 +41,15 @@ class VaultInteractorImpl(
                 expirationMonth = createVaultItem.expirationMonth,
                 expirationYear = createVaultItem.expirationYear
             )
-            is CreateVaultItem.SecureNote -> TODO()
+            is CreateVaultItem.SecureNote -> VaultItem.VaultSecureNote(
+                id = 0,
+                title = createVaultItem.title,
+                createdAt = now,
+                updatedAt = now,
+                isFavorite = false,
+                categoryId = createVaultItem.categoryId,
+                note = createVaultItem.secret
+            )
         }
         return withContext(coroutineDispatcher) {
             vaultRepository.createVaultItem(item)

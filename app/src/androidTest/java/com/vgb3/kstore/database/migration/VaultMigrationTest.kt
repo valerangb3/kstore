@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.vgb3.kstore.data.datasource.local.db.KStoreDataBase
 import com.vgb3.kstore.data.datasource.local.db.migrations.MIGRATION_1_2
 import com.vgb3.kstore.data.datasource.local.db.migrations.MIGRATION_2_3
+import com.vgb3.kstore.data.datasource.local.db.migrations.MIGRATION_3_4
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertTrue
 import org.junit.Rule
@@ -22,6 +23,52 @@ class VaultMigrationTest {
         InstrumentationRegistry.getInstrumentation(),
         KStoreDataBase::class.java
     )
+
+    @Test
+    fun migration3To4_whenDatabaseMigrated_preservesVaultData() {
+        val testDbName = "vault-migration-3-4"
+        helper.createDatabase(
+            testDbName,
+            3
+        ).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO vault_table (id, title, createdAt, updatedAt, isFavorite, type)
+                VALUES (43, 'Test secure note', 1000, 1000, 0, 'SECURE_NOTE');
+            """.trimIndent()
+            )
+            db.execSQL(
+                """
+                INSERT INTO vault_secure_note_table
+                (vaultItemId, note)
+                VALUES (43, 'wifi pass: qwerty123');
+            """.trimIndent()
+            )
+        }
+
+
+        val db = helper.runMigrationsAndValidate(testDbName, 4, true, MIGRATION_3_4)
+
+        val cursor = db.query(
+            """
+                SELECT
+                    v.id,
+                    v.title,
+                    s.vaultItemId,
+                    s.note
+                FROM vault_table AS v
+                JOIN vault_secure_note_table AS s ON s.vaultItemId = v.id
+                WHERE v.id = 43
+            """.trimIndent()
+        )
+        assertTrue(cursor.moveToFirst())
+        assertEquals(
+            "wifi pass: qwerty123",
+            cursor.getString(cursor.getColumnIndexOrThrow("note"))
+        )
+        cursor.close()
+        db.close()
+    }
 
     @Test
     fun migration2To3_whenDatabaseMigrated_preservesVaultData() {

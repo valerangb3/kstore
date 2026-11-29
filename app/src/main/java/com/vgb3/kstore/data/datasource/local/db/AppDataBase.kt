@@ -12,7 +12,7 @@ import com.vgb3.kstore.data.datasource.local.db.entities.VaultSecureNoteEntity
 
 
 @Database(
-    version = 3,
+    version = 4,
     entities = [
         VaultEntity::class,
         VaultLoginEntity::class,

@@ -1,6 +1,7 @@
 package com.vgb3.kstore.data.repository
 
 import com.vgb3.kstore.data.datasource.local.db.dao.VaultDao
+import com.vgb3.kstore.data.datasource.local.db.entities.VaultEntity
 import com.vgb3.kstore.data.model.VaultItemType
 import com.vgb3.kstore.data.utils.map.toVaultBankCardData
 import com.vgb3.kstore.data.utils.map.toVaultBankCardEntity
@@ -8,6 +9,8 @@ import com.vgb3.kstore.data.utils.map.toVaultEntity
 import com.vgb3.kstore.data.utils.map.toVaultItemSummary
 import com.vgb3.kstore.data.utils.map.toVaultLoginData
 import com.vgb3.kstore.data.utils.map.toVaultLoginEntity
+import com.vgb3.kstore.data.utils.map.toVaultSecureNoteData
+import com.vgb3.kstore.data.utils.map.toVaultSecureNoteEntity
 import com.vgb3.kstore.data.utils.map.toVaultSummaryData
 import com.vgb3.kstore.domain.model.output.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
@@ -27,6 +30,33 @@ class VaultRepositoryImpl(
         //TODO need implement load icon
     }
 
+    private suspend fun createLoginItem(vaultEntity: VaultEntity, login: VaultItem.VaultLogin): Long {
+        return vaultDao.insertVaultLoginItem(
+            item = vaultEntity,
+            login = login
+                .toVaultLoginData()
+                .toVaultLoginEntity()
+        )
+    }
+
+    private suspend fun createBankCardItem(vaultEntity: VaultEntity, bankCard: VaultItem.VaultBankCard): Long {
+        return vaultDao.insertVaultBankCardItem(
+            item = vaultEntity,
+            bankCard = bankCard
+                .toVaultBankCardData()
+                .toVaultBankCardEntity()
+        )
+    }
+
+    private suspend fun createSecureNoteItem(vaultEntity: VaultEntity, secureNote: VaultItem.VaultSecureNote): Long {
+        return vaultDao.insertVaultSecureNoteItem(
+            item = vaultEntity,
+            secureNote = secureNote
+                .toVaultSecureNoteData()
+                .toVaultSecureNoteEntity()
+        )
+    }
+
     override fun getVaultSummaryItems(): Flow<List<VaultItemSummary>> {
         return vaultDao.getVaultSummaryItems()
             .map { vaultSummaryRow ->
@@ -36,24 +66,18 @@ class VaultRepositoryImpl(
     }
 
     override suspend fun createVaultItem(vaultItem: VaultItem): Long {
+        val type = when (vaultItem) {
+            is VaultItem.VaultLogin -> VaultItemType.LOGIN
+            is VaultItem.VaultBankCard -> VaultItemType.BANK_CARD
+            is VaultItem.VaultSecureNote -> VaultItemType.SECURE_NOTE
+        }
+        val vaultEntity = vaultItem
+            .toVaultSummaryData(type)
+            .toVaultEntity()
         return when(vaultItem) {
-            is VaultItem.VaultLogin -> vaultDao.insertVaultLoginItem(
-                item = vaultItem
-                    .toVaultSummaryData(VaultItemType.LOGIN)
-                    .toVaultEntity(),
-                login = vaultItem
-                    .toVaultLoginData()
-                    .toVaultLoginEntity()
-            )
-            is VaultItem.VaultBankCard -> vaultDao.insertVaultBankCardItem(
-                item = vaultItem
-                    .toVaultSummaryData(VaultItemType.BANK_CARD)
-                    .toVaultEntity(),
-                bankCard = vaultItem
-                    .toVaultBankCardData()
-                    .toVaultBankCardEntity()
-            )
-            is VaultItem.VaultSecureNote -> TODO()
+            is VaultItem.VaultLogin -> createLoginItem(vaultEntity, vaultItem)
+            is VaultItem.VaultBankCard -> createBankCardItem(vaultEntity, vaultItem)
+            is VaultItem.VaultSecureNote -> createSecureNoteItem(vaultEntity, vaultItem)
         }
     }
 

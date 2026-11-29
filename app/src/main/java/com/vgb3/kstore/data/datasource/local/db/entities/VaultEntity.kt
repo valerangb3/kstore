@@ -83,7 +83,17 @@ data class VaultBankCardEntity(
     val cvv: String,
 )
 
-@Entity(tableName = "vault_secure_note_table")
+@Entity(
+    tableName = "vault_secure_note_table",
+    foreignKeys = [
+        ForeignKey(
+            entity = VaultEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["vaultItemId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ]
+)
 data class VaultSecureNoteEntity(
     @PrimaryKey
     val vaultItemId: Long,

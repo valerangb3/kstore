@@ -9,6 +9,7 @@ import com.vgb3.kstore.data.datasource.local.db.entities.VaultRecordTypeEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultCategoryEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultLoginEntity
+import com.vgb3.kstore.data.datasource.local.db.entities.VaultSecureNoteEntity
 import com.vgb3.kstore.data.model.output.VaultSummaryRowData
 import kotlinx.coroutines.flow.Flow
 
@@ -22,6 +23,9 @@ interface VaultDao {
 
     @Insert(entity = VaultBankCardEntity::class)
     suspend fun insertBankCardVault(vaultBankCard: VaultBankCardEntity): Long
+
+    @Insert(entity = VaultSecureNoteEntity::class)
+    suspend fun insertSecureNoteVault(vaultSecureNote: VaultSecureNoteEntity): Long
 
     @Query("SELECT * FROM vault_table")
     fun getVaultSummaryItemsOld(): Flow<List<VaultEntity>>
@@ -63,6 +67,13 @@ interface VaultDao {
     suspend fun insertVaultBankCardItem(item: VaultEntity, bankCard: VaultBankCardEntity): Long {
         val generatedId = insertNewVault(item)
         insertBankCardVault(bankCard.copy(vaultItemId = generatedId))
+        return generatedId
+    }
+
+    @Transaction
+    suspend fun insertVaultSecureNoteItem(item: VaultEntity, secureNote: VaultSecureNoteEntity): Long {
+        val generatedId = insertNewVault(item)
+        insertSecureNoteVault(secureNote.copy(vaultItemId = generatedId))
         return generatedId
     }
 

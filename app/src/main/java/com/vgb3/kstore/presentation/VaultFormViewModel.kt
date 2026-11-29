@@ -81,7 +81,7 @@ class VaultFormViewModel(
                             form.draftFields.cardHolder.isNotBlank()
                 } ?: false
             }
-            is RecordFormUiState.SecureNote -> false
+            is RecordFormUiState.SecureNote -> form.draftFields.secureText.isNotBlank()
             else -> false
         }
     }
@@ -181,7 +181,16 @@ class VaultFormViewModel(
                             )
                         )
                     }
-                    is RecordForm.SecureNote -> TODO()
+                    is RecordForm.SecureNote -> {
+
+                        vaultInteractor.createVaultItem(
+                            CreateVaultItem.SecureNote(
+                                title = curState.secureTitle,
+                                categoryId = curState.selectedCategoryId,
+                                secret = curState.secureText
+                            )
+                        )
+                    }
                 }
                 val previous = formState.getAndUpdate { current ->
                     if (current === curState) null else current

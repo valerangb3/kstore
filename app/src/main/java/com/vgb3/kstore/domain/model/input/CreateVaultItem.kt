@@ -1,5 +1,25 @@
 package com.vgb3.kstore.domain.model.input
 
+enum class VaultField(val required: Boolean) {
+    LOGIN_VAULT_TITLE(false),
+    LOGIN_VAULT_URL(false),
+    LOGIN_VAULT_LOGIN(true),
+    LOGIN_VAULT_PASSWORD(true),
+    CATEGORY(true);
+}
+
+enum class FieldErrorCode {
+    REQUIRED,
+    INVALID_CARD_NUMBER_LENGTH,
+    INVALID_EXPIRY,
+}
+
+data class VaultDraftField<T>(
+    val field: VaultField,
+    val value: T,
+    val error: FieldErrorCode? = null,
+)
+
 sealed interface CreateVaultItem {
     data class Login(
         val title: String,

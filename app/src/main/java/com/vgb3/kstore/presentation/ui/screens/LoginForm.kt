@@ -68,8 +68,8 @@ fun LoginForm(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
-                    //val loginFormState = formsState.form as? RecordForm.Login
                     //TODO: сверстать экран возникшей ошибки и если что-то пошло не так, нужно отобразить это пользователю.
+                    //TODO: upd по поводу экрана ошибки, я думаю будет не экран ошибки, а мб какой-нибудь тост или модалка, так как нет смысла отображать экран при ошибке в текущем экране.
                     val appName = loginFormState.appNameInput
                     val focusManager = LocalFocusManager.current
                     InputField(

@@ -1,14 +1,44 @@
 package com.vgb3.kstore.presentation.model
 
+import com.vgb3.kstore.domain.model.FieldErrorCode
+import com.vgb3.kstore.domain.model.VaultField
+
+data class FieldState<T>(
+    val field: VaultField,
+    val value: T,
+    val error: FieldErrorCode
+)
+
 sealed interface RecordForm {
     val selectedCategoryId: Long?
 
     data class Login(
-        val appNameInput: String = "",
-        val urlInput: String = "",
-        val loginInput: String = "",
-        val passwordInput: String = "",
-       override val selectedCategoryId: Long? = null
+        val appNameInputState: FieldState<String> = FieldState(
+            field = VaultField.LOGIN_VAULT_TITLE,
+            value = "",
+            error = FieldErrorCode.NO_ERROR
+        ),
+        val urlInputState: FieldState<String> = FieldState(
+            field = VaultField.LOGIN_VAULT_URL,
+            value = "",
+            error = FieldErrorCode.NO_ERROR
+        ),
+        val loginInputState: FieldState<String> = FieldState(
+            field = VaultField.LOGIN_VAULT_LOGIN,
+            value = "",
+            error = FieldErrorCode.NO_ERROR
+        ),
+        val passwordInputState: FieldState<String> = FieldState(
+            field = VaultField.LOGIN_VAULT_PASSWORD,
+            value = "",
+            error = FieldErrorCode.NO_ERROR
+        ),
+        val categoryState: FieldState<Long?> = FieldState(
+            field = VaultField.CATEGORY,
+            value = null,
+            error = FieldErrorCode.NO_ERROR
+        ),
+        override val selectedCategoryId: Long? = null
     ) : RecordForm
 
     data class BankCard(

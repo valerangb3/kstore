@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.vgb3.kstore.KStoreApplication
 import com.vgb3.kstore.domain.interactor.VaultInteractor
+import com.vgb3.kstore.domain.model.VaultField
 import com.vgb3.kstore.domain.model.input.CreateVaultItem
 import com.vgb3.kstore.domain.usecase.GetCategoriesUseCase
 import com.vgb3.kstore.presentation.map.toUi
@@ -72,8 +73,8 @@ class VaultFormViewModel(
 
     private fun canSave(form: RecordFormUiState?): Boolean {
         return when (form) {
-            is RecordFormUiState.Login -> form.draftFields.appNameInput.isNotBlank() &&
-                    form.draftFields.passwordInput.isNotBlank()
+            is RecordFormUiState.Login -> form.draftFields.appNameInputState.value.isNotBlank() &&
+                    form.draftFields.passwordInputState.value.isNotBlank()
             is RecordFormUiState.BankCard -> {
                 parseCardExpiry(form.draftFields.cardExpiry)?.let {
                     form.draftFields.cardCvv.isNotBlank() &&
@@ -101,10 +102,10 @@ class VaultFormViewModel(
                     is RecordForm.Login -> {
                         val field = inputField as? VaultFormInputs.Login ?: return@update state
                         when (field) {
-                            VaultFormInputs.Login.APP_NAME_INPUT -> state.copy(appNameInput = fieldValue)
-                            VaultFormInputs.Login.URL_INPUT -> state.copy(urlInput = fieldValue)
-                            VaultFormInputs.Login.LOGIN_INPUT -> state.copy(loginInput = fieldValue)
-                            VaultFormInputs.Login.PASSWORD_INPUT -> state.copy(passwordInput = fieldValue)
+                            VaultFormInputs.Login.APP_NAME_INPUT -> state.copy(appNameInputState = state.appNameInputState.copy(value = fieldValue))
+                            VaultFormInputs.Login.URL_INPUT -> state.copy(urlInputState = state.urlInputState.copy(value = fieldValue))
+                            VaultFormInputs.Login.LOGIN_INPUT -> state.copy(loginInputState = state.loginInputState.copy(value = fieldValue))
+                            VaultFormInputs.Login.PASSWORD_INPUT -> state.copy(passwordInputState = state.passwordInputState.copy(value = fieldValue))
                         }
                     }
                     is RecordForm.BankCard -> {
@@ -157,12 +158,13 @@ class VaultFormViewModel(
             try {
                 when (curState) {
                     is RecordForm.Login -> {
+                        //TODO: получается здесь мы ведем обработку обязательных полей. и результат возвращаем в в CreateVaultResult
                         vaultInteractor.createVaultItem(
                             CreateVaultItem.Login(
-                                title = curState.appNameInput,
-                                url = curState.urlInput,
-                                login = curState.loginInput,
-                                password = curState.passwordInput,
+                                title = curState.appNameInputState.value,
+                                url = curState.urlInputState.value,
+                                login = curState.loginInputState.value,
+                                password = curState.passwordInputState.value,
                                 categoryId = curState.selectedCategoryId
                             )
                         )

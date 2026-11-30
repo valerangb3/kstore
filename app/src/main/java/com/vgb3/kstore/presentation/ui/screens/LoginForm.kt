@@ -70,10 +70,10 @@ fun LoginForm(
                 ) {
                     //TODO: сверстать экран возникшей ошибки и если что-то пошло не так, нужно отобразить это пользователю.
                     //TODO: upd по поводу экрана ошибки, я думаю будет не экран ошибки, а мб какой-нибудь тост или модалка, так как нет смысла отображать экран при ошибке в текущем экране.
-                    val appName = loginFormState.appNameInput
+                    val appName = loginFormState.appNameInputState
                     val focusManager = LocalFocusManager.current
                     InputField(
-                        value = appName,
+                        value = appName.value,
                         onValueChange = { onInput(VaultFormInputs.Login.APP_NAME_INPUT, it) },
                         titleField = {
                             Text(
@@ -96,9 +96,9 @@ fun LoginForm(
                         }
                     )
 
-                    val url = loginFormState.urlInput
+                    val url = loginFormState.urlInputState
                     InputField(
-                        value = url,
+                        value = url.value,
                         onValueChange = { onInput(VaultFormInputs.Login.URL_INPUT, it) },
                         titleField = {
                             Text(
@@ -125,9 +125,9 @@ fun LoginForm(
                         )
                     )
 
-                    val userName = loginFormState.loginInput
+                    val userName = loginFormState.loginInputState
                     InputField(
-                        value = userName,
+                        value = userName.value,
                         onValueChange = {
                             onInput(VaultFormInputs.Login.LOGIN_INPUT, it)
                         },
@@ -156,9 +156,9 @@ fun LoginForm(
                         )
                     )
 
-                    val password = loginFormState.passwordInput
+                    val password = loginFormState.passwordInputState
                     InputField(
-                        value = password,
+                        value = password.value,
                         onValueChange = { onInput(VaultFormInputs.Login.PASSWORD_INPUT, it) },
                         titleField = {
                             Text(
@@ -250,12 +250,7 @@ fun LoginForm(
 @Composable
 fun LoginFormPreview() {
     var loginFormState by remember { mutableStateOf(
-        RecordForm.Login(
-            appNameInput = "",
-            urlInput = "",
-            loginInput = "",
-            passwordInput = "",
-        )
+        RecordForm.Login()
     ) }
     KStoreTheme {
         Scaffold(
@@ -281,10 +276,10 @@ fun LoginFormPreview() {
                 onInput = { formInput, formValue ->
                     val fieldsState = formInput as VaultFormInputs.Login
                     loginFormState = when (fieldsState) {
-                        VaultFormInputs.Login.APP_NAME_INPUT -> loginFormState.copy(appNameInput = formValue)
-                        VaultFormInputs.Login.LOGIN_INPUT -> loginFormState.copy(loginInput = formValue)
-                        VaultFormInputs.Login.PASSWORD_INPUT -> loginFormState.copy(passwordInput = formValue)
-                        VaultFormInputs.Login.URL_INPUT -> loginFormState.copy(urlInput = formValue)
+                        VaultFormInputs.Login.APP_NAME_INPUT -> loginFormState.copy(appNameInputState = loginFormState.appNameInputState.copy(value = formValue))
+                        VaultFormInputs.Login.URL_INPUT -> loginFormState.copy(urlInputState = loginFormState.urlInputState.copy(value = formValue))
+                        VaultFormInputs.Login.LOGIN_INPUT -> loginFormState.copy(loginInputState = loginFormState.loginInputState.copy(value = formValue))
+                        VaultFormInputs.Login.PASSWORD_INPUT -> loginFormState.copy(passwordInputState = loginFormState.passwordInputState.copy(value = formValue))
                     }
                 },
                 onSelect = {},

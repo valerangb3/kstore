@@ -17,17 +17,20 @@ class VaultInteractorImpl(
     override suspend fun createVaultItem(createVaultItem: CreateVaultItem): Long {
         val now = System.currentTimeMillis()
         val item = when(createVaultItem) {
-            is CreateVaultItem.Login -> VaultItem.VaultLogin(
-                id = 0,
-                title = createVaultItem.title,
-                createdAt = now,
-                updatedAt = now,
-                isFavorite = false,
-                categoryId = createVaultItem.categoryId,
-                login = createVaultItem.login,
-                password = createVaultItem.password,
-                url = createVaultItem.url
-            )
+            is CreateVaultItem.Login -> {
+                //val vaultLogin = createVaultItem
+                VaultItem.VaultLogin(
+                    id = 0,
+                    title = createVaultItem.title,
+                    createdAt = now,
+                    updatedAt = now,
+                    isFavorite = false,
+                    categoryId = createVaultItem.categoryId,
+                    login = createVaultItem.login,
+                    password = createVaultItem.password,
+                    url = createVaultItem.url
+                )
+            }
             is CreateVaultItem.BankCard -> VaultItem.VaultBankCard(
                 id = 0,
                 title = createVaultItem.title,

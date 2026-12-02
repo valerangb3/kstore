@@ -94,4 +94,7 @@
     <string name="bank_card_name_placeholder">Имя фамилия</string>
     <string name="bank_card_month_placeholder">мм</string>
     <string name="bank_card_year_placeholder">гг</string>
+
+    <string name="error_login_required">Введите логин</string>
+    <string name="error_password_required">Введите пароль</string>
 </resources>

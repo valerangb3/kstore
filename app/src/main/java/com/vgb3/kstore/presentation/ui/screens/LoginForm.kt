@@ -34,10 +34,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vgb3.kstore.R
+import com.vgb3.kstore.domain.model.FieldErrorCode
 import com.vgb3.kstore.presentation.model.RecordForm
 import com.vgb3.kstore.presentation.model.VaultFormInputs
 import com.vgb3.kstore.presentation.ui.model.DropdownOption
 import com.vgb3.kstore.presentation.ui.widgets.DropdownField
+import com.vgb3.kstore.presentation.ui.widgets.FieldLabel
 import com.vgb3.kstore.presentation.ui.widgets.Form
 import com.vgb3.kstore.presentation.ui.widgets.GroupContent
 import com.vgb3.kstore.presentation.ui.widgets.InputField
@@ -76,10 +78,9 @@ fun LoginForm(
                         value = appName.value,
                         onValueChange = { onInput(VaultFormInputs.Login.APP_NAME_INPUT, it) },
                         titleField = {
-                            Text(
+                            FieldLabel(
                                 text = stringResource(R.string.app_name_title),
-                                fontWeight = FontWeight.W600,
-                                fontSize = 14.sp,
+                                required = appName.field.required,
                             )
                         },
                         leadingIcon = {
@@ -101,10 +102,9 @@ fun LoginForm(
                         value = url.value,
                         onValueChange = { onInput(VaultFormInputs.Login.URL_INPUT, it) },
                         titleField = {
-                            Text(
+                            FieldLabel(
                                 text = stringResource(R.string.url_title),
-                                fontWeight = FontWeight.W600,
-                                fontSize = 14.sp,
+                                required = url.field.required,
                             )
                         },
                         leadingIcon = {
@@ -126,16 +126,20 @@ fun LoginForm(
                     )
 
                     val userName = loginFormState.loginInputState
+                    val showLoginError = userName.error != FieldErrorCode.NO_ERROR
                     InputField(
                         value = userName.value,
+                        isError = showLoginError,
+                        supportingText = if (showLoginError) {
+                            { Text(stringResource(R.string.error_login_required)) }
+                        } else null,
                         onValueChange = {
                             onInput(VaultFormInputs.Login.LOGIN_INPUT, it)
                         },
                         titleField = {
-                            Text(
+                            FieldLabel(
                                 text = stringResource(R.string.login_email),
-                                fontWeight = FontWeight.W600,
-                                fontSize = 14.sp,
+                                required = userName.field.required,
                             )
                         },
                         leadingIcon = {
@@ -157,14 +161,18 @@ fun LoginForm(
                     )
 
                     val password = loginFormState.passwordInputState
+                    val showPasswordError = password.error != FieldErrorCode.NO_ERROR
                     InputField(
                         value = password.value,
                         onValueChange = { onInput(VaultFormInputs.Login.PASSWORD_INPUT, it) },
+                        isError = showPasswordError,
+                        supportingText = if (showPasswordError) {
+                            { Text(stringResource(R.string.error_password_required)) }
+                        } else null,
                         titleField = {
-                            Text(
+                            FieldLabel(
                                 text = stringResource(R.string.password),
-                                fontWeight = FontWeight.W600,
-                                fontSize = 14.sp,
+                                required = password.field.required,
                             )
                         },
                         leadingIcon = {
@@ -222,11 +230,7 @@ fun LoginForm(
                             )
                         },
                         titleField = {
-                            Text(
-                                text = stringResource(R.string.app_category),
-                                fontWeight = FontWeight.W600,
-                                fontSize = 14.sp,
-                            )
+                            FieldLabel(text = stringResource(R.string.app_category))
                         },
                         placeholder = {
                             Text(
@@ -249,9 +253,19 @@ fun LoginForm(
 @Preview(showSystemUi = true, showBackground = true)
 @Composable
 fun LoginFormPreview() {
-    var loginFormState by remember { mutableStateOf(
-        RecordForm.Login()
-    ) }
+    var loginFormState by remember {
+        val initial = RecordForm.Login()
+        mutableStateOf(
+            initial.copy(
+                loginInputState = initial.loginInputState.copy(
+                    error = FieldErrorCode.REQUIRED
+                ),
+                passwordInputState = initial.passwordInputState.copy(
+                    error = FieldErrorCode.REQUIRED
+                )
+            )
+        )
+    }
     KStoreTheme {
         Scaffold(
             modifier = Modifier

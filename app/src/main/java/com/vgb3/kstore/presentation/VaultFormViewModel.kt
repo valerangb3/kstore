@@ -7,7 +7,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.vgb3.kstore.KStoreApplication
 import com.vgb3.kstore.domain.interactor.VaultInteractor
-import com.vgb3.kstore.domain.model.VaultField
+import com.vgb3.kstore.domain.model.CreateVaultResult
+import com.vgb3.kstore.domain.model.FieldErrorCode
 import com.vgb3.kstore.domain.model.input.CreateVaultItem
 import com.vgb3.kstore.domain.usecase.GetCategoriesUseCase
 import com.vgb3.kstore.presentation.map.toUi
@@ -73,8 +74,7 @@ class VaultFormViewModel(
 
     private fun canSave(form: RecordFormUiState?): Boolean {
         return when (form) {
-            is RecordFormUiState.Login -> form.draftFields.appNameInputState.value.isNotBlank() &&
-                    form.draftFields.passwordInputState.value.isNotBlank()
+            is RecordFormUiState.Login -> true
             is RecordFormUiState.BankCard -> {
                 parseCardExpiry(form.draftFields.cardExpiry)?.let {
                     form.draftFields.cardCvv.isNotBlank() &&
@@ -104,8 +104,14 @@ class VaultFormViewModel(
                         when (field) {
                             VaultFormInputs.Login.APP_NAME_INPUT -> state.copy(appNameInputState = state.appNameInputState.copy(value = fieldValue))
                             VaultFormInputs.Login.URL_INPUT -> state.copy(urlInputState = state.urlInputState.copy(value = fieldValue))
-                            VaultFormInputs.Login.LOGIN_INPUT -> state.copy(loginInputState = state.loginInputState.copy(value = fieldValue))
-                            VaultFormInputs.Login.PASSWORD_INPUT -> state.copy(passwordInputState = state.passwordInputState.copy(value = fieldValue))
+                            VaultFormInputs.Login.LOGIN_INPUT -> {
+                                val error = vaultInteractor.validateRequiredText(state.loginInputState.field, fieldValue)
+                                state.copy(loginInputState = state.loginInputState.copy(value = fieldValue, error = error))
+                            }
+                            VaultFormInputs.Login.PASSWORD_INPUT -> {
+                                val error = vaultInteractor.validateRequiredText(state.passwordInputState.field, fieldValue)
+                                state.copy(passwordInputState = state.passwordInputState.copy(value = fieldValue, error = error))
+                            }
                         }
                     }
                     is RecordForm.BankCard -> {
@@ -152,34 +158,33 @@ class VaultFormViewModel(
 
     fun createVault(onSaved: () -> Unit) {
         if (isSaving.value) return
-        val curState = formState.value ?: return
+        val submittedForm = formState.value ?: return
         isSaving.value = true
         viewModelScope.launch {
             try {
-                when (curState) {
+                val result = when (submittedForm) {
                     is RecordForm.Login -> {
-                        //TODO: получается здесь мы ведем обработку обязательных полей. и результат возвращаем в в CreateVaultResult
                         vaultInteractor.createVaultItem(
                             CreateVaultItem.Login(
-                                title = curState.appNameInputState.value,
-                                url = curState.urlInputState.value,
-                                login = curState.loginInputState.value,
-                                password = curState.passwordInputState.value,
-                                categoryId = curState.selectedCategoryId
+                                title = submittedForm.appNameInputState.value,
+                                url = submittedForm.urlInputState.value,
+                                login = submittedForm.loginInputState.value,
+                                password = submittedForm.passwordInputState.value,
+                                categoryId = submittedForm.selectedCategoryId
                             )
                         )
                     }
                     is RecordForm.BankCard -> {
-                        val (month, year) = parseCardExpiry(curState.cardExpiry) ?: return@launch
+                        val (month, year) = parseCardExpiry(submittedForm.cardExpiry) ?: return@launch
                         vaultInteractor.createVaultItem(
                             CreateVaultItem.BankCard(
-                                title = curState.cardTitle,
-                                cardNumber = curState.cardNumber,
-                                cardholderName = curState.cardHolder,
+                                title = submittedForm.cardTitle,
+                                cardNumber = submittedForm.cardNumber,
+                                cardholderName = submittedForm.cardHolder,
                                 expirationMonth = month,
                                 expirationYear = year,
-                                cvv = curState.cardCvv,
-                                categoryId = curState.selectedCategoryId
+                                cvv = submittedForm.cardCvv,
+                                categoryId = submittedForm.selectedCategoryId
                             )
                         )
                     }
@@ -187,19 +192,37 @@ class VaultFormViewModel(
 
                         vaultInteractor.createVaultItem(
                             CreateVaultItem.SecureNote(
-                                title = curState.secureTitle,
-                                categoryId = curState.selectedCategoryId,
-                                secret = curState.secureText
+                                title = submittedForm.secureTitle,
+                                categoryId = submittedForm.selectedCategoryId,
+                                secret = submittedForm.secureText
                             )
                         )
                     }
                 }
-                val previous = formState.getAndUpdate { current ->
-                    if (current === curState) null else current
-                }
-
-                if (previous === curState) {
-                    onSaved()
+                when (result) {
+                    is CreateVaultResult.Saved -> {
+                        //тут пока не понятно что делать со state в случае успеха
+                        val previous = formState.getAndUpdate { current ->
+                            if (current === submittedForm) null else current
+                        }
+                        if (previous === submittedForm) onSaved()
+                    }
+                    is CreateVaultResult.InvalidFields -> {
+                        formState.update { current ->
+                            if (current !is RecordForm.Login || current != submittedForm) return@update current
+                            current.copy(
+                                loginInputState = current.loginInputState.copy(
+                                    error = result.errors[current.loginInputState.field] ?: FieldErrorCode.NO_ERROR
+                                ),
+                                passwordInputState = current.passwordInputState.copy(
+                                    error = result.errors[current.passwordInputState.field] ?: FieldErrorCode.NO_ERROR
+                                )
+                            )
+                        }
+                    }
+                    is CreateVaultResult.SavedFailed -> {
+                        //по идее этот тип будет отобржать какой-то тост на ui пользователя
+                    }
                 }
             } finally {
                 isSaving.value = false

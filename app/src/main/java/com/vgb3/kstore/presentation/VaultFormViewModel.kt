@@ -45,6 +45,7 @@ class VaultFormViewModel(
                 draftFields = draftFormFields,
                 preview = draftFormFields.toPreview(),
             )
+
             is RecordForm.SecureNote -> RecordFormUiState.SecureNote(draftFormFields)
             null -> null
         }
@@ -52,40 +53,13 @@ class VaultFormViewModel(
             form = form,
             categories = categories.map { it.toUi() },
             isSaving = saving,
-            canSave = !saving && canSave(form)
+            canSave = !saving && form != null
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = VaultFormUiState()
     )
-
-    private val cardExpiryPattern = Regex("[0-9]{2}/?[0-9]{2}")
-
-    private fun parseCardExpiry(value: String): Pair<Int, Int>? {
-        if (!cardExpiryPattern.matches(value)) return null
-
-        val digits = value.replace("/", "")
-        val month = digits.take(2).toInt()
-        if (month !in 1..12) return null
-
-        return month to digits.drop(2).toInt()
-    }
-
-    private fun canSave(form: RecordFormUiState?): Boolean {
-        return when (form) {
-            is RecordFormUiState.Login -> true
-            is RecordFormUiState.BankCard -> {
-                parseCardExpiry(form.draftFields.cardExpiry)?.let {
-                    form.draftFields.cardCvv.isNotBlank() &&
-                            form.draftFields.cardNumber.isNotBlank() &&
-                            form.draftFields.cardHolder.isNotBlank()
-                } ?: false
-            }
-            is RecordFormUiState.SecureNote -> form.draftFields.secureText.isNotBlank()
-            else -> false
-        }
-    }
 
     fun start(formType: RecordFormType) {
         when (formType) {
@@ -102,41 +76,121 @@ class VaultFormViewModel(
                     is RecordForm.Login -> {
                         val field = inputField as? VaultFormInputs.Login ?: return@update state
                         when (field) {
-                            VaultFormInputs.Login.APP_NAME_INPUT -> state.copy(appNameInputState = state.appNameInputState.copy(value = fieldValue))
-                            VaultFormInputs.Login.URL_INPUT -> state.copy(urlInputState = state.urlInputState.copy(value = fieldValue))
+                            VaultFormInputs.Login.APP_NAME_INPUT -> state.copy(
+                                appNameInputState = state.appNameInputState.copy(
+                                    value = fieldValue
+                                )
+                            )
+
+                            VaultFormInputs.Login.URL_INPUT -> state.copy(
+                                urlInputState = state.urlInputState.copy(
+                                    value = fieldValue
+                                )
+                            )
+
                             VaultFormInputs.Login.LOGIN_INPUT -> {
-                                val error = vaultInteractor.validateRequiredText(state.loginInputState.field, fieldValue)
-                                state.copy(loginInputState = state.loginInputState.copy(value = fieldValue, error = error))
+                                val error = vaultInteractor.validateField(
+                                    state.loginInputState.field,
+                                    fieldValue
+                                )
+                                state.copy(
+                                    loginInputState = state.loginInputState.copy(
+                                        value = fieldValue,
+                                        error = error
+                                    )
+                                )
                             }
+
                             VaultFormInputs.Login.PASSWORD_INPUT -> {
-                                val error = vaultInteractor.validateRequiredText(state.passwordInputState.field, fieldValue)
-                                state.copy(passwordInputState = state.passwordInputState.copy(value = fieldValue, error = error))
+                                val error = vaultInteractor.validateField(
+                                    state.passwordInputState.field,
+                                    fieldValue
+                                )
+                                state.copy(
+                                    passwordInputState = state.passwordInputState.copy(
+                                        value = fieldValue,
+                                        error = error
+                                    )
+                                )
                             }
                         }
                     }
+
                     is RecordForm.BankCard -> {
                         val field = inputField as? VaultFormInputs.BankCard ?: return@update state
                         when (field) {
-                            VaultFormInputs.BankCard.TITLE -> state.copy(cardTitle = fieldValue)
-                            VaultFormInputs.BankCard.NUMBER -> state.copy(cardNumber =
-                                fieldValue
+                            VaultFormInputs.BankCard.TITLE -> state.copy(
+                                cardTitle = state.cardTitle.copy(
+                                    value = fieldValue
+                                )
+                            )
+
+                            VaultFormInputs.BankCard.NUMBER -> {
+                                val cardNumber = fieldValue
                                     .filter(Char::isDigit)
                                     .take(16)
+                                val error = vaultInteractor.validateField(
+                                    state.cardNumber.field,
+                                    cardNumber
+                                )
+                                state.copy(
+                                    cardNumber = state.cardNumber.copy(
+                                        value = cardNumber,
+                                        error = error
+                                    ),
+                                )
+                            }
+
+                            VaultFormInputs.BankCard.EXPIRY -> {
+                                val error = vaultInteractor.validateField(
+                                    state.cardExpiry.field,
+                                    fieldValue
+                                )
+                                state.copy(
+                                    cardExpiry = state.cardExpiry.copy(
+                                        value = fieldValue,
+                                        error = error
+                                    )
+                                )
+                            }
+
+                            VaultFormInputs.BankCard.CVV -> state.copy(
+                                cardCvv = state.cardCvv.copy(
+                                    value = fieldValue
+                                        .filter(Char::isDigit)
+                                        .take(4)
+                                )
                             )
-                            VaultFormInputs.BankCard.EXPIRY -> state.copy(cardExpiry = fieldValue)
-                            VaultFormInputs.BankCard.CVV -> state.copy(cardCvv =
-                                fieldValue
-                                    .filter(Char::isDigit)
-                                    .take(4)
+
+                            VaultFormInputs.BankCard.HOLDER -> state.copy(
+                                cardHolder = state.cardHolder.copy(
+                                    value = fieldValue
+                                )
                             )
-                            VaultFormInputs.BankCard.HOLDER -> state.copy(cardHolder = fieldValue)
                         }
                     }
+
                     is RecordForm.SecureNote -> {
                         val field = inputField as? VaultFormInputs.SecureNote ?: return@update state
                         when (field) {
-                            VaultFormInputs.SecureNote.TITLE -> state.copy(secureTitle = fieldValue)
-                            VaultFormInputs.SecureNote.TEXT -> state.copy(secureText = fieldValue)
+                            VaultFormInputs.SecureNote.TITLE -> state.copy(
+                                secureTitle = state.secureTitle.copy(
+                                    value = fieldValue
+                                )
+                            )
+
+                            VaultFormInputs.SecureNote.TEXT -> {
+                                val error = vaultInteractor.validateField(
+                                    state.secureText.field,
+                                    fieldValue
+                                )
+                                state.copy(
+                                    secureText = state.secureText.copy(
+                                        value = fieldValue,
+                                        error = error
+                                    )
+                                )
+                            }
                         }
                     }
                 }
@@ -149,7 +203,7 @@ class VaultFormViewModel(
             currentFormState?.let { state ->
                 when (state) {
                     is RecordForm.Login -> state.copy(selectedCategoryId = categoryId)
-                    is RecordForm.BankCard -> state.copy(selectedCategoryId = categoryId )
+                    is RecordForm.BankCard -> state.copy(selectedCategoryId = categoryId)
                     is RecordForm.SecureNote -> state.copy(selectedCategoryId = categoryId)
                 }
             }
@@ -174,27 +228,29 @@ class VaultFormViewModel(
                             )
                         )
                     }
+
                     is RecordForm.BankCard -> {
-                        val (month, year) = parseCardExpiry(submittedForm.cardExpiry) ?: return@launch
+                        //val (month, year) = parseCardExpiry(submittedForm.cardExpiry) ?: return@launch
                         vaultInteractor.createVaultItem(
                             CreateVaultItem.BankCard(
-                                title = submittedForm.cardTitle,
-                                cardNumber = submittedForm.cardNumber,
-                                cardholderName = submittedForm.cardHolder,
-                                expirationMonth = month,
-                                expirationYear = year,
-                                cvv = submittedForm.cardCvv,
+                                title = submittedForm.cardTitle.value,
+                                cardNumber = submittedForm.cardNumber.value,
+                                cardholderName = submittedForm.cardHolder.value,
+                                cardExpiry = submittedForm.cardExpiry.value,
+                                //expirationMonth = month,
+                                //expirationYear = year,
+                                cvv = submittedForm.cardCvv.value,
                                 categoryId = submittedForm.selectedCategoryId
                             )
                         )
                     }
-                    is RecordForm.SecureNote -> {
 
+                    is RecordForm.SecureNote -> {
                         vaultInteractor.createVaultItem(
                             CreateVaultItem.SecureNote(
-                                title = submittedForm.secureTitle,
+                                title = submittedForm.secureTitle.value,
                                 categoryId = submittedForm.selectedCategoryId,
-                                secret = submittedForm.secureText
+                                secret = submittedForm.secureText.value
                             )
                         )
                     }
@@ -207,19 +263,50 @@ class VaultFormViewModel(
                         }
                         if (previous === submittedForm) onSaved()
                     }
+
                     is CreateVaultResult.InvalidFields -> {
                         formState.update { current ->
-                            if (current !is RecordForm.Login || current != submittedForm) return@update current
-                            current.copy(
-                                loginInputState = current.loginInputState.copy(
-                                    error = result.errors[current.loginInputState.field] ?: FieldErrorCode.NO_ERROR
-                                ),
-                                passwordInputState = current.passwordInputState.copy(
-                                    error = result.errors[current.passwordInputState.field] ?: FieldErrorCode.NO_ERROR
-                                )
-                            )
+                            if (current != submittedForm) return@update current
+                            when (current) {
+                                is RecordForm.SecureNote -> {
+                                    current.copy(
+                                        secureText = current.secureText.copy(
+                                            error = result.errors[current.secureText.field]
+                                                ?: FieldErrorCode.NO_ERROR
+                                        ),
+                                    )
+                                }
+
+                                is RecordForm.Login -> {
+                                    current.copy(
+                                        loginInputState = current.loginInputState.copy(
+                                            error = result.errors[current.loginInputState.field]
+                                                ?: FieldErrorCode.NO_ERROR
+                                        ),
+                                        passwordInputState = current.passwordInputState.copy(
+                                            error = result.errors[current.passwordInputState.field]
+                                                ?: FieldErrorCode.NO_ERROR
+                                        )
+                                    )
+                                }
+
+                                is RecordForm.BankCard -> {
+                                    current.copy(
+                                        cardNumber = current.cardNumber.copy(
+                                            error = result.errors[current.cardNumber.field]
+                                                ?: FieldErrorCode.NO_ERROR
+                                        ),
+                                        cardExpiry = current.cardExpiry.copy(
+                                            error = result.errors[current.cardExpiry.field]
+                                                ?: FieldErrorCode.NO_ERROR
+                                        )
+                                    )
+                                }
+                            }
+
                         }
                     }
+
                     is CreateVaultResult.SavedFailed -> {
                         //по идее этот тип будет отобржать какой-то тост на ui пользователя
                     }

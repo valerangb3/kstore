@@ -1,5 +1,7 @@
 package com.vgb3.kstore.domain.model.output
 
+import com.vgb3.kstore.domain.model.input.CardExpiry
+
 sealed interface VaultItem {
     val id: Long
     val title: String
@@ -30,8 +32,7 @@ sealed interface VaultItem {
 
         val cardNumber: String,
         val cardholderName: String,
-        val expirationMonth: Int,
-        val expirationYear: Int,
+        val cardExpiry: CardExpiry?,
         val cvv: String,
     ): VaultItem
 

@@ -42,28 +42,56 @@ sealed interface RecordForm {
     ) : RecordForm
 
     data class BankCard(
-        val cardTitle: String = "",
-        val cardNumber: String = "",
-        val cardExpiry: String = "",
-        val cardCvv: String = "",
-        val cardHolder: String = "",
+        val cardTitle: FieldState<String> = FieldState(
+            field = VaultField.BANK_CARD_TITLE,
+            value = "",
+            error = FieldErrorCode.NO_ERROR
+        ),
+        val cardNumber: FieldState<String> = FieldState(
+            field = VaultField.BANK_CARD_NUMBER,
+            value = "",
+            error = FieldErrorCode.NO_ERROR
+        ),
+        val cardExpiry: FieldState<String> = FieldState(
+            field = VaultField.BANK_CARD_EXPIRY,
+            value = "",
+            error = FieldErrorCode.NO_ERROR
+        ),
+        val cardCvv: FieldState<String> = FieldState(
+            field = VaultField.BANK_CARD_CVV,
+            value = "",
+            error = FieldErrorCode.NO_ERROR
+        ),
+        val cardHolder: FieldState<String> = FieldState(
+            field = VaultField.BANK_CARD_HOLDER,
+            value = "",
+            error = FieldErrorCode.NO_ERROR
+        ),
         override val selectedCategoryId: Long? = null
     ) : RecordForm
 
     data class SecureNote(
-        val secureTitle: String = "",
-        val secureText: String = "",
+        val secureTitle: FieldState<String> = FieldState(
+            field = VaultField.SECURE_NOTE_TITLE,
+            value = "",
+            error = FieldErrorCode.NO_ERROR
+        ),
+        val secureText: FieldState<String> = FieldState(
+            field = VaultField.SECURE_NOTE_TEXT,
+            value = "",
+            error = FieldErrorCode.NO_ERROR
+        ),
         override val selectedCategoryId: Long? = null
     ) : RecordForm
 }
 
 fun RecordForm.BankCard.toPreview(): BankCardPreviewUiState {
-    val expiryDigits = cardExpiry.filter(Char::isDigit).take(4)
+    val expiryDigits = cardExpiry.value.filter(Char::isDigit).take(4)
     val month = expiryDigits.take(2)
     val year = expiryDigits.drop(2)
     return BankCardPreviewUiState(
-        lastFour = cardNumber.filter(Char::isDigit).drop(12).take(4),
-        holderName = cardHolder,
+        lastFour = cardNumber.value.filter(Char::isDigit).drop(12).take(4),
+        holderName = cardHolder.value,
         expiry = if (year.isEmpty()) month else "$month/$year",
     )
 }

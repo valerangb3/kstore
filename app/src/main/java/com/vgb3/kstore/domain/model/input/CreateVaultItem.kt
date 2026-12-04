@@ -13,9 +13,8 @@ sealed interface CreateVaultItem {
         val title: String,
         val cardNumber: String,
         val cardholderName: String,
-        val expirationMonth: Int,
-        val expirationYear: Int,
         val cvv: String,
+        val cardExpiry: String?,
         val categoryId: Long?,
     ) : CreateVaultItem
 

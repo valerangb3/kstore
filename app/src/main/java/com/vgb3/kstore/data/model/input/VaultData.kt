@@ -18,7 +18,7 @@ sealed interface VaultData {
         val url: String,
         val login: String,
         val password: String,
-    ): VaultData
+    ) : VaultData
 
     data class VaultBankCard(
         override val id: Long,
@@ -30,10 +30,10 @@ sealed interface VaultData {
 
         val cardNumber: String,
         val cardholderName: String,
-        val expirationMonth: Int,
-        val expirationYear: Int,
+        val expirationMonth: Int?,
+        val expirationYear: Int?,
         val cvv: String,
-    ): VaultData
+    ) : VaultData
 
     data class VaultSecureNote(
         override val id: Long,
@@ -44,5 +44,5 @@ sealed interface VaultData {
         override val isFavorite: Boolean,
 
         val note: String,
-    ): VaultData
+    ) : VaultData
 }

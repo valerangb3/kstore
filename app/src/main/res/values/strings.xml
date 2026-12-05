@@ -94,4 +94,10 @@
     <string name="bank_card_name_placeholder">Имя фамилия</string>
     <string name="bank_card_month_placeholder">мм</string>
     <string name="bank_card_year_placeholder">гг</string>
+
+    <string name="error_login_required">Введите логин</string>
+    <string name="error_password_required">Введите пароль</string>
+    <string name="error_note_text_required">Введите заметку</string>
+    <string name="error_bank_card_number_required">Введите номер</string>
+    <string name="error_bank_card_expiry_validate">Введите корректную дату</string>
 </resources>

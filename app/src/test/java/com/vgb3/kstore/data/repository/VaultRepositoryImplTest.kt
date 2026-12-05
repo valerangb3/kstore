@@ -2,12 +2,15 @@ package com.vgb3.kstore.data.repository
 
 import com.vgb3.kstore.data.datasource.local.db.dao.VaultDao
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultEntity
+import com.vgb3.kstore.data.datasource.local.db.entities.VaultLoginEntity
+import com.vgb3.kstore.data.model.VaultItemType
+import com.vgb3.kstore.data.model.output.VaultSummaryRowData
 import com.vgb3.kstore.domain.model.output.VaultItem
+import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -16,7 +19,6 @@ import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class VaultRepositoryImplTest {
     private val vaultDao = mockk<VaultDao>()
     private val testDispatcher = StandardTestDispatcher()
@@ -32,75 +34,102 @@ class VaultRepositoryImplTest {
 
     @Test
     fun `should map vault item and return inserted row id`() = runTest(context = testDispatcher) {
-        val vaultItem = VaultItem(
-            id = "0",
-            appName = "ya.ru",
+        val now = System.currentTimeMillis()
+        val vaultItem = VaultItem.VaultLogin(
+            id = 0L,
+            title = "ya.ru",
             url = "ya.ru",
             login = "foo",
             password = "bar",
+            createdAt = now,
+            updatedAt = now,
+            isFavorite = false,
+            categoryId = 1
         )
 
-        val expectedEntity = VaultEntity(
-            id = 0L,
-            appName = "ya.ru",
-            picUrl = "ya.ru",
-            login = "foo",
-            password = "bar"
+        val expectedVaultEntity = VaultEntity(
+            id = vaultItem.id,
+            title = vaultItem.title,
+            createdAt = vaultItem.createdAt,
+            updatedAt = vaultItem.updatedAt,
+            isFavorite = false,
+            categoryId = vaultItem.categoryId,
+            type = VaultItemType.LOGIN
+        )
+
+        val expectedVaultLoginEntity = VaultLoginEntity(
+            vaultItemId = vaultItem.id,
+            login = vaultItem.login,
+            password = vaultItem.password,
+            urlString = vaultItem.url
         )
 
         coEvery {
-            vaultDao.insertNewVault(expectedEntity)
+            vaultDao.insertVaultLoginItem(expectedVaultEntity, expectedVaultLoginEntity)
         } returns 1L
 
         val result = repository.createVaultItem(vaultItem)
         Assert.assertEquals(1L, result)
 
         coVerify(exactly = 1) {
-            vaultDao.insertNewVault(expectedEntity)
+            vaultDao.insertVaultLoginItem(expectedVaultEntity, expectedVaultLoginEntity)
         }
     }
 
     @Test
     fun `should map vault entities to vault items`() = runTest(context = testDispatcher) {
+        val now = System.currentTimeMillis()
         val entities = listOf(
-            VaultEntity(
+            VaultSummaryRowData(
                 id = 1L,
-                appName = "ya.ru",
-                picUrl = "ya.ru",
-                login = "foo",
-                password = "123"
+                title = "Yandex",
+                createdAt = now,
+                updatedAt = now,
+                isFavorite = false,
+                categoryId = 1,
+                type = VaultItemType.LOGIN,
+                login = "alex",
+                cardLastFour = null
             ),
-            VaultEntity(
+            VaultSummaryRowData(
                 id = 2L,
-                appName = "google.ru",
-                picUrl = "google.ru",
-                login = "bar",
-                password = "321"
-            )
+                title = "Google",
+                createdAt = now,
+                updatedAt = now,
+                isFavorite = false,
+                categoryId = 1,
+                type = VaultItemType.LOGIN,
+                login = "devid",
+                cardLastFour = null
+            ),
         )
 
         val expected = listOf(
-            VaultItem(
-                id = "1",
-                appName = "ya.ru",
-                url = "ya.ru",
-                login = "foo",
-                password = "123",
+            VaultItemSummary(
+                id = 1L,
+                title = "Yandex",
+                subTitle = "alex",
+                createdAt = now,
+                updatedAt = now,
+                isFavorite = false,
+                categoryId = 1,
             ),
-            VaultItem(
-                id = "2",
-                appName = "google.ru",
-                url = "google.ru",
-                login = "bar",
-                password = "321",
+            VaultItemSummary(
+                id = 2L,
+                title = "Google",
+                subTitle = "devid",
+                createdAt = now,
+                updatedAt = now,
+                isFavorite = false,
+                categoryId = 1,
             )
         )
 
         every {
-            vaultDao.getVaultItems()
+            vaultDao.getVaultSummaryItems()
         } returns flowOf(entities)
 
-        val result = repository.getVaultItems().first()
+        val result = repository.getVaultSummaryItems().first()
 
         Assert.assertEquals(expected, result)
     }

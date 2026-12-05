@@ -57,8 +57,8 @@ fun VaultItem.VaultBankCard.toVaultBankCardData(): VaultData.VaultBankCard = Vau
     isFavorite = this.isFavorite,
     cardNumber = this.cardNumber,
     cardholderName = this.cardholderName,
-    expirationMonth = this.expirationMonth,
-    expirationYear = this.expirationYear,
+    expirationMonth = this.cardExpiry?.expirationMonth,
+    expirationYear = this.cardExpiry?.expirationYear,
     cvv = this.cvv
 )
 

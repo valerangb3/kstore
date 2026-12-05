@@ -29,10 +29,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vgb3.kstore.R
+import com.vgb3.kstore.domain.model.FieldErrorCode
+import com.vgb3.kstore.domain.model.VaultField
+import com.vgb3.kstore.presentation.model.FieldState
 import com.vgb3.kstore.presentation.model.RecordForm
 import com.vgb3.kstore.presentation.model.VaultFormInputs
 import com.vgb3.kstore.presentation.ui.model.DropdownOption
 import com.vgb3.kstore.presentation.ui.widgets.DropdownField
+import com.vgb3.kstore.presentation.ui.widgets.FieldLabel
 import com.vgb3.kstore.presentation.ui.widgets.Form
 import com.vgb3.kstore.presentation.ui.widgets.GroupContent
 import com.vgb3.kstore.presentation.ui.widgets.InputField
@@ -62,13 +66,12 @@ fun CreateSecureNoteScreen(
                     verticalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
                     InputField(
-                        value = secureNoteState.secureTitle,
+                        value = secureNoteState.secureTitle.value,
                         onValueChange = { onInput(VaultFormInputs.SecureNote.TITLE, it) },
                         titleField = {
-                            Text(
+                            FieldLabel(
                                 text = stringResource(R.string.secure_name_title),
-                                fontWeight = FontWeight.W600,
-                                fontSize = 14.sp,
+                                required = secureNoteState.secureTitle.field.required,
                             )
                         },
                         leadingIcon = {
@@ -94,11 +97,7 @@ fun CreateSecureNoteScreen(
                             )
                         },
                         titleField = {
-                            Text(
-                                text = stringResource(R.string.app_category),
-                                fontWeight = FontWeight.W600,
-                                fontSize = 14.sp,
-                            )
+                            FieldLabel(text = stringResource(R.string.app_category))
                         },
                         placeholder = {
                             Text(
@@ -110,17 +109,21 @@ fun CreateSecureNoteScreen(
                         selected = secureNoteState.selectedCategoryId ?: 0,
                         onSelect = onSelect
                     )
+                    val showLoginError = secureNoteState.secureText.error != FieldErrorCode.NO_ERROR
                     InputField(
-                        value = secureNoteState.secureText,
+                        value = secureNoteState.secureText.value,
+                        isError = showLoginError,
+                        supportingText = if (showLoginError) {
+                            { Text(stringResource(R.string.error_note_text_required)) }
+                        } else null,
                         minLines = 6,
                         maxLines = 12,
                         singleLine = false,
                         onValueChange = { onInput(VaultFormInputs.SecureNote.TEXT, it) },
                         titleField = {
-                            Text(
+                            FieldLabel(
                                 text = stringResource(R.string.secure_note_title),
-                                fontWeight = FontWeight.W600,
-                                fontSize = 14.sp,
+                                required = secureNoteState.secureText.field.required,
                             )
                         },
                         keyboardOptions = KeyboardOptions(
@@ -166,8 +169,16 @@ private fun CreateSecureNoteScreenPreview() {
     var secureFormState by remember {
         mutableStateOf(
             RecordForm.SecureNote(
-                secureTitle = "Домашний wifi",
-                secureText = "Некоторый текст"
+                secureTitle = FieldState(
+                    value = "Домашний wifi",
+                    field = VaultField.SECURE_NOTE_TITLE,
+                    error = FieldErrorCode.NO_ERROR
+                ),
+                secureText = FieldState(
+                    value = "Некоторый текст",
+                    field = VaultField.SECURE_NOTE_TEXT,
+                    error = FieldErrorCode.NO_ERROR
+                )
             )
         )
     }
@@ -194,8 +205,8 @@ private fun CreateSecureNoteScreenPreview() {
                 onInput = { formInput, formValue ->
                     val fieldsState = formInput as VaultFormInputs.SecureNote
                     secureFormState = when (fieldsState) {
-                        VaultFormInputs.SecureNote.TEXT -> secureFormState.copy(secureText = formValue)
-                        VaultFormInputs.SecureNote.TITLE -> secureFormState.copy(secureTitle = formValue)
+                        VaultFormInputs.SecureNote.TEXT -> secureFormState.copy(secureText = secureFormState.secureText.copy(value = formValue))
+                        VaultFormInputs.SecureNote.TITLE -> secureFormState.copy(secureTitle = secureFormState.secureTitle.copy(value = formValue))
                     }
                 },
                 onSelect = {},

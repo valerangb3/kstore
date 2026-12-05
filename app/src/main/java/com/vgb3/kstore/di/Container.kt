@@ -14,6 +14,7 @@ import com.vgb3.kstore.data.datasource.local.db.entities.VaultRecordTypeEntity
 import com.vgb3.kstore.data.datasource.local.db.migrations.MIGRATION_1_2
 import com.vgb3.kstore.data.datasource.local.db.migrations.MIGRATION_2_3
 import com.vgb3.kstore.data.datasource.local.db.migrations.MIGRATION_3_4
+import com.vgb3.kstore.data.datasource.local.db.migrations.MIGRATION_4_5
 import com.vgb3.kstore.data.datasource.local.settings.SettingsDataStoreDataSource
 import com.vgb3.kstore.data.datasource.local.settings.SettingsLocalDataSource
 import com.vgb3.kstore.data.repository.CategoryRepositoryImpl
@@ -106,7 +107,12 @@ class Container(
                 KStoreDataBase::class.java,
                 "database.db"
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(
+                    MIGRATION_1_2,
+                    MIGRATION_2_3,
+                    MIGRATION_3_4,
+                    MIGRATION_4_5
+                )
                 .addCallback(object : RoomDatabase.Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)

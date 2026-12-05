@@ -46,7 +46,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vgb3.kstore.R
+import com.vgb3.kstore.domain.model.FieldErrorCode
+import com.vgb3.kstore.domain.model.VaultField
 import com.vgb3.kstore.presentation.model.BankCardPreviewUiState
+import com.vgb3.kstore.presentation.model.FieldState
 import com.vgb3.kstore.presentation.model.RecordForm
 import com.vgb3.kstore.presentation.model.VaultFormInputs
 import com.vgb3.kstore.presentation.model.toPreview
@@ -54,6 +57,7 @@ import com.vgb3.kstore.presentation.ui.model.DropdownOption
 import com.vgb3.kstore.presentation.ui.widgets.BankCard
 import com.vgb3.kstore.presentation.ui.widgets.BankCardCompact
 import com.vgb3.kstore.presentation.ui.widgets.DropdownField
+import com.vgb3.kstore.presentation.ui.widgets.FieldLabel
 import com.vgb3.kstore.presentation.ui.widgets.Form
 import com.vgb3.kstore.presentation.ui.widgets.GroupContent
 import com.vgb3.kstore.presentation.ui.widgets.InputField
@@ -104,13 +108,12 @@ fun CreateBankCardScreen(
                         verticalArrangement = Arrangement.spacedBy(24.dp)
                     ) {
                         InputField(
-                            value = bankCardState.cardTitle,
+                            value = bankCardState.cardTitle.value,
                             onValueChange = { onInput(VaultFormInputs.BankCard.TITLE, it) },
                             titleField = {
-                                Text(
+                                FieldLabel(
                                     text = stringResource(R.string.card_name_title),
-                                    fontWeight = FontWeight.W600,
-                                    fontSize = 14.sp,
+                                    required = bankCardState.cardTitle.field.required
                                 )
                             },
                             leadingIcon = {
@@ -129,14 +132,18 @@ fun CreateBankCardScreen(
                                 )
                             }
                         )
+                        val showCardNumberError = bankCardState.cardNumber.error != FieldErrorCode.NO_ERROR
                         InputField(
-                            value = bankCardState.cardNumber,
+                            value = bankCardState.cardNumber.value,
+                            isError = showCardNumberError,
+                            supportingText = if (showCardNumberError) {
+                                { Text(stringResource(R.string.error_bank_card_number_required)) }
+                            } else null,
                             onValueChange = { onInput(VaultFormInputs.BankCard.NUMBER, it) },
                             titleField = {
-                                Text(
+                                FieldLabel(
                                     text = stringResource(R.string.card_number_title),
-                                    fontWeight = FontWeight.W600,
-                                    fontSize = 14.sp,
+                                    required = bankCardState.cardNumber.field.required
                                 )
                             },
                             leadingIcon = {
@@ -160,13 +167,18 @@ fun CreateBankCardScreen(
                             }
                         )
 
+                        val showCardExpiryError = bankCardState.cardExpiry.error == FieldErrorCode.INVALID_EXPIRY
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             InputField(
                                 modifier = Modifier.weight(1f),
-                                value = bankCardState.cardExpiry,
+                                isError = showCardExpiryError,
+                                supportingText = if (showCardExpiryError) {
+                                    { Text(stringResource(R.string.error_bank_card_expiry_validate)) }
+                                } else null,
+                                value = bankCardState.cardExpiry.value,
                                 onValueChange = { onInput(VaultFormInputs.BankCard.EXPIRY, it) },
                                 titleField = {
                                     Text(
@@ -203,13 +215,12 @@ fun CreateBankCardScreen(
                                 } else {
                                     PasswordVisualTransformation()
                                 },
-                                value = bankCardState.cardCvv,
+                                value = bankCardState.cardCvv.value,
                                 onValueChange = { onInput(VaultFormInputs.BankCard.CVV, it) },
                                 titleField = {
-                                    Text(
+                                    FieldLabel(
                                         text = stringResource(R.string.card_cvv_title),
-                                        fontWeight = FontWeight.W600,
-                                        fontSize = 14.sp,
+                                        required = bankCardState.cardCvv.field.required
                                     )
                                 },
                                 leadingIcon = {
@@ -246,17 +257,16 @@ fun CreateBankCardScreen(
                         }
 
                         InputField(
-                            value = bankCardState.cardHolder,
+                            value = bankCardState.cardHolder.value,
                             onValueChange = { onInput(VaultFormInputs.BankCard.HOLDER, it) },
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Text,
                                 imeAction = ImeAction.Done
                             ),
                             titleField = {
-                                Text(
+                                FieldLabel(
                                     text = stringResource(R.string.card_holder_title),
-                                    fontWeight = FontWeight.W600,
-                                    fontSize = 14.sp,
+                                    required = bankCardState.cardHolder.field.required
                                 )
                             },
                             leadingIcon = {
@@ -283,11 +293,7 @@ fun CreateBankCardScreen(
                                 )
                             },
                             titleField = {
-                                Text(
-                                    text = stringResource(R.string.app_category),
-                                    fontWeight = FontWeight.W600,
-                                    fontSize = 14.sp,
-                                )
+                                FieldLabel(text = stringResource(R.string.app_category))
                             },
                             placeholder = {
                                 Text(
@@ -342,11 +348,31 @@ private fun BankCardScreenPreviewContent(simulateIme: Boolean = false) {
     var bankCardFormState by remember {
         mutableStateOf(
             RecordForm.BankCard(
-                cardTitle = "",
-                cardNumber = "",
-                cardExpiry = "",
-                cardCvv = "",
-                cardHolder = "",
+                cardTitle = FieldState(
+                    value = "",
+                    field = VaultField.BANK_CARD_TITLE,
+                    error = FieldErrorCode.NO_ERROR
+                ),
+                cardNumber = FieldState(
+                    value = "",
+                    field = VaultField.BANK_CARD_NUMBER,
+                    error = FieldErrorCode.NO_ERROR
+                ),
+                cardExpiry = FieldState(
+                    value = "",
+                    field = VaultField.BANK_CARD_EXPIRY,
+                    error = FieldErrorCode.NO_ERROR
+                ),
+                cardCvv = FieldState(
+                    value = "",
+                    field = VaultField.BANK_CARD_CVV,
+                    error = FieldErrorCode.NO_ERROR
+                ),
+                cardHolder = FieldState(
+                    value = "",
+                    field = VaultField.BANK_CARD_HOLDER,
+                    error = FieldErrorCode.NO_ERROR
+                ),
             )
         )
     }
@@ -381,11 +407,11 @@ private fun BankCardScreenPreviewContent(simulateIme: Boolean = false) {
                 onInput = { formInput, formValue ->
                     val fieldsState = formInput as VaultFormInputs.BankCard
                     bankCardFormState = when (fieldsState) {
-                        VaultFormInputs.BankCard.TITLE -> bankCardFormState.copy(cardTitle = formValue)
-                        VaultFormInputs.BankCard.NUMBER -> bankCardFormState.copy(cardNumber = formValue)
-                        VaultFormInputs.BankCard.HOLDER -> bankCardFormState.copy(cardHolder = formValue)
-                        VaultFormInputs.BankCard.EXPIRY -> bankCardFormState.copy(cardExpiry = formValue)
-                        VaultFormInputs.BankCard.CVV -> bankCardFormState.copy(cardCvv = formValue)
+                        VaultFormInputs.BankCard.TITLE -> bankCardFormState.copy(cardTitle = bankCardFormState.cardTitle.copy(value = formValue))
+                        VaultFormInputs.BankCard.NUMBER -> bankCardFormState.copy(cardNumber = bankCardFormState.cardNumber.copy(value = formValue))
+                        VaultFormInputs.BankCard.HOLDER -> bankCardFormState.copy(cardHolder = bankCardFormState.cardHolder.copy(value = formValue))
+                        VaultFormInputs.BankCard.EXPIRY -> bankCardFormState.copy(cardExpiry = bankCardFormState.cardExpiry.copy(value = formValue))
+                        VaultFormInputs.BankCard.CVV -> bankCardFormState.copy(cardCvv = bankCardFormState.cardCvv.copy(value = formValue))
                     }
                 },
                 onSelect = { categoryId ->

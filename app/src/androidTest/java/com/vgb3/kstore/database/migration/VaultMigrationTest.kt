@@ -7,6 +7,7 @@ import com.vgb3.kstore.data.datasource.local.db.KStoreDataBase
 import com.vgb3.kstore.data.datasource.local.db.migrations.MIGRATION_1_2
 import com.vgb3.kstore.data.datasource.local.db.migrations.MIGRATION_2_3
 import com.vgb3.kstore.data.datasource.local.db.migrations.MIGRATION_3_4
+import com.vgb3.kstore.data.datasource.local.db.migrations.MIGRATION_4_5
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertTrue
 import org.junit.Rule
@@ -23,6 +24,112 @@ class VaultMigrationTest {
         InstrumentationRegistry.getInstrumentation(),
         KStoreDataBase::class.java
     )
+
+    @Test
+    fun migration4To5_whenDatabaseMigrated_preservesVaultData() {
+        val testDbName = "vault-migration-4-5"
+        helper.createDatabase(
+            testDbName,
+            4
+        ).use { db ->
+            db.execSQL(
+                """
+                INSERT INTO vault_table (id, title, createdAt, updatedAt, isFavorite, type)
+                VALUES (42, 'Test card', 1000, 1000, 0, 'BANK_CARD');
+            """.trimIndent()
+            )
+            db.execSQL(
+                """
+                INSERT INTO vault_bank_card_table
+                (vaultItemId, cardNumber, cardholderName, expirationMonth, expirationYear, cvv)
+                VALUES (42, '0000000000000042', 'TEST USER', 8, 29, '007');
+            """.trimIndent()
+            )
+        }
+
+
+        val db = helper.runMigrationsAndValidate(testDbName, 5, true, MIGRATION_4_5)
+
+        var cursor = db.query(
+            """
+                SELECT
+                    v.id,
+                    v.title,
+                    c.vaultItemId,
+                    c.cardNumber,
+                    c.cardholderName,
+                    c.expirationMonth,
+                    c.expirationYear,
+                    c.cvv
+                FROM vault_table AS v
+                JOIN vault_bank_card_table AS c ON c.vaultItemId = v.id
+                WHERE v.id = 42
+            """.trimIndent()
+        )
+        assertTrue(cursor.moveToFirst())
+        assertEquals(
+            "007",
+            cursor.getString(cursor.getColumnIndexOrThrow("cvv"))
+        )
+        assertEquals(
+            "Test card",
+            cursor.getString(cursor.getColumnIndexOrThrow("title"))
+        )
+        assertEquals(
+            "0000000000000042",
+            cursor.getString(cursor.getColumnIndexOrThrow("cardNumber"))
+        )
+        assertEquals(
+            "TEST USER",
+            cursor.getString(cursor.getColumnIndexOrThrow("cardholderName"))
+        )
+        assertEquals(
+            8,
+            cursor.getInt(cursor.getColumnIndexOrThrow("expirationMonth"))
+        )
+        assertEquals(
+            29,
+            cursor.getInt(cursor.getColumnIndexOrThrow("expirationYear"))
+        )
+
+        db.execSQL(
+            """
+                INSERT INTO vault_table (id, title, createdAt, updatedAt, isFavorite, type)
+                VALUES (43, 'Test card', 1000, 1000, 0, 'BANK_CARD');
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+                INSERT INTO vault_bank_card_table
+                (vaultItemId, cardNumber, cardholderName, expirationMonth, expirationYear, cvv)
+                VALUES (43, '0000000000000043', 'TEST USER', null, null, '007');
+            """.trimIndent()
+        )
+        cursor.close()
+        cursor = db.query(
+            """
+                SELECT
+                    v.id,
+                    v.title,
+                    c.vaultItemId,
+                    c.cardNumber,
+                    c.cardholderName,
+                    c.expirationMonth,
+                    c.expirationYear,
+                    c.cvv
+                FROM vault_table AS v
+                JOIN vault_bank_card_table AS c ON c.vaultItemId = v.id
+                WHERE v.id = 43
+            """.trimIndent()
+        )
+        assertTrue("Карта 43 не найдена", cursor.moveToFirst())
+        assertTrue(cursor.isNull(cursor.getColumnIndexOrThrow("expirationMonth")))
+        assertTrue(cursor.isNull(cursor.getColumnIndexOrThrow("expirationYear")))
+
+        cursor.close()
+        db.close()
+    }
 
     @Test
     fun migration3To4_whenDatabaseMigrated_preservesVaultData() {

@@ -7,6 +7,7 @@ import com.vgb3.kstore.data.model.VaultItemType
 import com.vgb3.kstore.data.model.output.VaultSummaryRowData
 import com.vgb3.kstore.domain.model.output.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
+import com.vgb3.kstore.domain.model.output.VaultRecordType
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -89,7 +90,8 @@ class VaultRepositoryImplTest {
                 categoryId = 1,
                 type = VaultItemType.LOGIN,
                 login = "alex",
-                cardLastFour = null
+                cardLastFour = null,
+                noteText = null
             ),
             VaultSummaryRowData(
                 id = 2L,
@@ -100,7 +102,8 @@ class VaultRepositoryImplTest {
                 categoryId = 1,
                 type = VaultItemType.LOGIN,
                 login = "devid",
-                cardLastFour = null
+                cardLastFour = null,
+                noteText = null
             ),
         )
 
@@ -113,6 +116,7 @@ class VaultRepositoryImplTest {
                 updatedAt = now,
                 isFavorite = false,
                 categoryId = 1,
+                type = VaultRecordType.LOGIN
             ),
             VaultItemSummary(
                 id = 2L,
@@ -122,6 +126,7 @@ class VaultRepositoryImplTest {
                 updatedAt = now,
                 isFavorite = false,
                 categoryId = 1,
+                type = VaultRecordType.LOGIN
             )
         )
 

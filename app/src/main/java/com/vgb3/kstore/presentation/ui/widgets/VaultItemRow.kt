@@ -32,17 +32,32 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vgb3.kstore.R
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
+import com.vgb3.kstore.domain.model.output.VaultRecordType
 import com.vgb3.kstore.ui.theme.BrandYoutubeRed
 import com.vgb3.kstore.ui.theme.KStoreTheme
 
+/*
+login
+bank_card
+secure_note
+*/
+
 @Composable
-fun PasswordItem(
+private fun getStyle(type: VaultRecordType): RecordTypeStyle = when (type) {
+    VaultRecordType.LOGIN -> styleFor("login")
+    VaultRecordType.BANK_CARD -> styleFor("bank_card")
+    VaultRecordType.SECURE_NOTE -> styleFor("secure_note")
+}
+
+@Composable
+fun VaultItemRow(
     vaultItem: VaultItemSummary,
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(24.dp),
     onAction: () -> Unit = {},
     onPasswordCopy: () -> Unit = {},
 ) {
+    val curStyle = getStyle(vaultItem.type)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -81,7 +96,6 @@ fun PasswordItem(
         Column(
             modifier = Modifier.weight(1f)
         ) {
-            //vaultItem as VaultItem.VaultLogin
             Text(
                 maxLines = 1,
                 text = vaultItem.title,
@@ -89,12 +103,14 @@ fun PasswordItem(
                 fontSize = 16.sp,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
-                maxLines = 1,
-                text = vaultItem.subTitle ?: "",
-                overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            vaultItem.subTitle?.let {
+                Text(
+                    maxLines = 1,
+                    text = it,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
         Row {
             Box(
@@ -131,12 +147,12 @@ fun PasswordItem(
 
 @Preview(showSystemUi = true, showBackground = true)
 @Composable
-fun PasswordItemPreview() {
+fun VaultItemRowPreview() {
     KStoreTheme {
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            PasswordItem(
+            VaultItemRow(
                 VaultItemSummary(
                     id = 1,
                     title = "youtube",
@@ -144,10 +160,11 @@ fun PasswordItemPreview() {
                     isFavorite = false,
                     categoryId = 0,
                     createdAt = 1L,
-                    updatedAt = 1L
+                    updatedAt = 1L,
+                    type = VaultRecordType.LOGIN
                 )
             )
-            PasswordItem(
+            VaultItemRow(
                 VaultItemSummary(
                     id = 1,
                     title = "youtube",
@@ -155,7 +172,8 @@ fun PasswordItemPreview() {
                     isFavorite = false,
                     categoryId = 0,
                     createdAt = 1L,
-                    updatedAt = 1L
+                    updatedAt = 1L,
+                    type = VaultRecordType.LOGIN
                 )
             )
         }

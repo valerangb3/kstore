@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vgb3.kstore.R
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
+import com.vgb3.kstore.domain.model.output.VaultRecordType
 import com.vgb3.kstore.presentation.VaultViewModel
 import com.vgb3.kstore.presentation.model.VaultResult
 import com.vgb3.kstore.presentation.ui.model.RecordFormType
@@ -43,7 +44,7 @@ import com.vgb3.kstore.presentation.ui.widgets.CreateMenuBottomSheet
 import com.vgb3.kstore.presentation.ui.widgets.CreatePasswordFab
 import com.vgb3.kstore.presentation.ui.widgets.DeleteVaultItemDialog
 import com.vgb3.kstore.presentation.ui.widgets.EmptyVault
-import com.vgb3.kstore.presentation.ui.widgets.PasswordItem
+import com.vgb3.kstore.presentation.ui.widgets.VaultItemRow
 import com.vgb3.kstore.presentation.ui.widgets.RecordTypeButton
 import com.vgb3.kstore.presentation.ui.widgets.styleFor
 import com.vgb3.kstore.ui.theme.KStoreTheme
@@ -148,11 +149,11 @@ fun VaultScreen(
                     .padding(bottom = 20.dp)
             ) {
                 Text(
-                    text = "Новая запись",
+                    text = stringResource(R.string.new_record),
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
-                    text = "Выберите, что сохранить",
+                    text = stringResource(R.string.choose_what_to_save),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -216,7 +217,7 @@ fun VaultData(
                         )
                     }
                 ) { shape ->
-                    PasswordItem(
+                    VaultItemRow(
                         modifier = Modifier.fillMaxWidth(),
                         shape = shape,
                         vaultItem = vaultItem,
@@ -262,7 +263,8 @@ fun VaultScreenPreview() {
                         isFavorite = true,
                         categoryId = 1,
                         createdAt = 1,
-                        updatedAt = 2
+                        updatedAt = 2,
+                        type = VaultRecordType.LOGIN
                     ),
                     VaultItemSummary(
                         id = 2,
@@ -271,7 +273,8 @@ fun VaultScreenPreview() {
                         isFavorite = true,
                         categoryId = 1,
                         createdAt = 1,
-                        updatedAt = 2
+                        updatedAt = 2,
+                        type = VaultRecordType.LOGIN
                     )
                 )
             )

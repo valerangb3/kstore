@@ -103,4 +103,5 @@
 
     <string name="new_record">Новая запись</string>
     <string name="choose_what_to_save">Выберите, что сохранить</string>
+    <string name="vault_item_untitled">Без названия</string>
 </resources>

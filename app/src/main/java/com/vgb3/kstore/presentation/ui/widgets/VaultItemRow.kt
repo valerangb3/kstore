@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,17 +33,50 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vgb3.kstore.R
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
-import com.vgb3.kstore.ui.theme.BrandYoutubeRed
+import com.vgb3.kstore.domain.model.output.VaultRecordType
 import com.vgb3.kstore.ui.theme.KStoreTheme
 
+private val titleWhiteSpace = Regex("""\s+""")
+
+private fun initialsForTitle(title: String) =
+    title
+        .split(titleWhiteSpace)
+        .mapNotNull { word -> word.firstOrNull { it.isLetter() } }
+        .take(2)
+        .joinToString(separator = "") { it.uppercaseChar().toString() }
+
 @Composable
-fun PasswordItem(
+private fun getStyle(type: VaultRecordType): RecordTypeStyle = when (type) {
+    VaultRecordType.LOGIN -> styleFor("login")
+    VaultRecordType.BANK_CARD -> styleFor("bank_card")
+    VaultRecordType.SECURE_NOTE -> styleFor("secure_note")
+}
+
+@Composable
+private fun LoginInitials(
+    initials: String,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        modifier = modifier,
+        text = initials,
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.SemiBold,
+        color = color,
+        maxLines = 1
+    )
+}
+
+@Composable
+fun VaultItemRow(
     vaultItem: VaultItemSummary,
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(24.dp),
     onAction: () -> Unit = {},
     onPasswordCopy: () -> Unit = {},
 ) {
+    val curStyle = getStyle(vaultItem.type)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -71,30 +105,42 @@ fun PasswordItem(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            //TODO: ICON NOT IMPLEMENTED
-            Icon(
-                painter = painterResource(R.drawable.youtube_icon),
-                contentDescription = null,
-                tint = BrandYoutubeRed
-            )
+
+            val initials = if (vaultItem.type == VaultRecordType.LOGIN)
+                initialsForTitle(vaultItem.title)
+            else
+                ""
+            if (initials.isNotEmpty()) {
+                LoginInitials(
+                    initials = initials,
+                    color = curStyle.tint
+                )
+            } else {
+                Icon(
+                    imageVector = curStyle.icon,
+                    contentDescription = null,
+                    tint = curStyle.tint
+                )
+            }
         }
         Column(
             modifier = Modifier.weight(1f)
         ) {
-            //vaultItem as VaultItem.VaultLogin
             Text(
                 maxLines = 1,
-                text = vaultItem.title,
+                text = vaultItem.title.ifBlank { stringResource(R.string.vault_item_untitled) },
                 fontWeight = FontWeight.W700,
                 fontSize = 16.sp,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
-                maxLines = 1,
-                text = vaultItem.subTitle ?: "",
-                overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            vaultItem.subTitle?.let {
+                Text(
+                    maxLines = 1,
+                    text = it,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
         Row {
             Box(
@@ -131,12 +177,12 @@ fun PasswordItem(
 
 @Preview(showSystemUi = true, showBackground = true)
 @Composable
-fun PasswordItemPreview() {
+fun VaultItemRowPreview() {
     KStoreTheme {
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            PasswordItem(
+            VaultItemRow(
                 VaultItemSummary(
                     id = 1,
                     title = "youtube",
@@ -144,18 +190,44 @@ fun PasswordItemPreview() {
                     isFavorite = false,
                     categoryId = 0,
                     createdAt = 1L,
-                    updatedAt = 1L
+                    updatedAt = 1L,
+                    type = VaultRecordType.LOGIN
                 )
             )
-            PasswordItem(
+            VaultItemRow(
                 VaultItemSummary(
                     id = 1,
-                    title = "youtube",
+                    title = "",
                     subTitle = "vgb3@gmail.com",
                     isFavorite = false,
                     categoryId = 0,
                     createdAt = 1L,
-                    updatedAt = 1L
+                    updatedAt = 1L,
+                    type = VaultRecordType.LOGIN
+                )
+            )
+            VaultItemRow(
+                VaultItemSummary(
+                    id = 1,
+                    title = "t-bank",
+                    subTitle = "•••• 1357",
+                    isFavorite = false,
+                    categoryId = 0,
+                    createdAt = 1L,
+                    updatedAt = 1L,
+                    type = VaultRecordType.BANK_CARD
+                )
+            )
+            VaultItemRow(
+                VaultItemSummary(
+                    id = 1,
+                    title = "wifi",
+                    subTitle = "wifi password 357",
+                    isFavorite = false,
+                    categoryId = 0,
+                    createdAt = 1L,
+                    updatedAt = 1L,
+                    type = VaultRecordType.SECURE_NOTE
                 )
             )
         }

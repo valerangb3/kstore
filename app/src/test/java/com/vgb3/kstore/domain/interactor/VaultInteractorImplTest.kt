@@ -6,6 +6,7 @@ import com.vgb3.kstore.domain.model.VaultField
 import com.vgb3.kstore.domain.model.input.CreateVaultItem
 import com.vgb3.kstore.domain.model.output.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
+import com.vgb3.kstore.domain.model.output.VaultRecordType
 import com.vgb3.kstore.domain.repository.VaultRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -69,7 +70,8 @@ class VaultInteractorImplTest {
                 createdAt = now,
                 updatedAt = now,
                 isFavorite = false,
-                categoryId = 1
+                categoryId = 1,
+                type = VaultRecordType.LOGIN
             ),
             VaultItemSummary(
                 id = 2,
@@ -78,7 +80,8 @@ class VaultInteractorImplTest {
                 createdAt = now,
                 updatedAt = now,
                 isFavorite = true,
-                categoryId = 2
+                categoryId = 2,
+                type = VaultRecordType.LOGIN
             ),
             VaultItemSummary(
                 id = 3,
@@ -87,7 +90,8 @@ class VaultInteractorImplTest {
                 createdAt = now,
                 updatedAt = now,
                 isFavorite = false,
-                categoryId = 1
+                categoryId = 1,
+                type = VaultRecordType.LOGIN
             )
         )
         val flow = flowOf(items)
@@ -217,7 +221,7 @@ class VaultInteractorImplTest {
         coVerify(exactly = 1) {
             repository.createVaultItem(match {
                 it is VaultItem.VaultBankCard && it.cardExpiry?.expirationMonth == 3 &&
-                        it.cardExpiry?.expirationYear == 12
+                        it.cardExpiry.expirationYear == 12
             })
         }
     }

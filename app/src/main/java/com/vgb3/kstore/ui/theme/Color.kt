@@ -27,5 +27,3 @@ val Amber50 = Color(0xFFFFFBEB)
 val Amber600 = Color(0xFFD97706)
 val Red500   = Color(0xFFEF4444)
 val White    = Color(0xFFFFFFFF)
-
-val BrandYoutubeRed = Color(0xFFDC2626)

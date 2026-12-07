@@ -41,15 +41,20 @@ interface VaultDao {
             vault.type,
             
             login.login AS login,
-            substr(card.cardNumber, -4) AS cardLastFour
+            note.note as noteText,
+            CASE
+                WHEN length(card.cardNumber) BETWEEN 10 AND 19
+                    THEN substr(card.cardNumber, -4)
+            END AS cardLastFour
             
         FROM vault_table AS vault
-        
         LEFT JOIN vault_login_table as login
             ON login.vaultItemId = vault.id
             
         LEFT JOIN vault_bank_card_table as card
             ON card.vaultItemId = vault.id
+        LEFT JOIN vault_secure_note_table as note
+            ON note.vaultItemId = vault.id
     """)
     fun getVaultSummaryItems(): Flow<List<VaultSummaryRowData>>
 

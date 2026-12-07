@@ -13,4 +13,5 @@ data class VaultSummaryRowData(
 
     val login: String?,
     val cardLastFour: String?,
+    val noteText: String?
 )

@@ -28,9 +28,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vgb3.kstore.R
@@ -56,10 +60,11 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun VaultContent(
-    modifier: Modifier = Modifier,
     vaultScreenState: VaultResult,
+    onDeleteRequest: (VaultItemSummary) -> Unit,
+    modifier: Modifier = Modifier,
     onCreateClick: () -> Unit = {},
-    onDeleteRequest: (VaultItemSummary) -> Unit
+    onNavigateToDetailsScreen: (vaultId: Long) -> Unit = {}
 ) {
     when (vaultScreenState) {
         is VaultResult.Idle -> {}
@@ -70,7 +75,8 @@ fun VaultContent(
                 modifier = modifier,
                 vaultItems = vaultScreenState.vaultList,
                 onCreateClick = onCreateClick,
-                onDeleteRequest = onDeleteRequest
+                onDeleteRequest = onDeleteRequest,
+                onNavigateToDetailsScreen = onNavigateToDetailsScreen
             )
         }
     }
@@ -82,6 +88,7 @@ fun VaultScreen(
     modifier: Modifier = Modifier,
     vaultViewModel: VaultViewModel,
     onNavigateToCreate: (RecordFormType) -> Unit = {},
+    onNavigateToDetailsScreen: (vaultId: Long) -> Unit = {},
 ) {
     val recordTypes by vaultViewModel.recordTypes.collectAsStateWithLifecycle()
     val vaultState by vaultViewModel.vaultState.collectAsStateWithLifecycle()
@@ -113,7 +120,8 @@ fun VaultScreen(
                 showBottomSheet = true
             },
             vaultScreenState = vaultState,
-            onDeleteRequest = vaultViewModel::onDeleteRequest
+            onDeleteRequest = vaultViewModel::onDeleteRequest,
+            onNavigateToDetailsScreen = onNavigateToDetailsScreen
         )
     }
 
@@ -175,22 +183,38 @@ fun VaultScreen(
 
 @Composable
 fun VaultData(
-    modifier: Modifier = Modifier,
     vaultItems: List<VaultItemSummary>,
+    modifier: Modifier = Modifier,
     onCreateClick: () -> Unit = {},
-    onDeleteRequest: (VaultItemSummary) -> Unit = {}
+    onDeleteRequest: (VaultItemSummary) -> Unit = {},
+    onNavigateToDetailsScreen: (vaultId: Long) -> Unit = {}
 ) {
     if (vaultItems.isNotEmpty()) {
+        val rowShape = RoundedCornerShape(24.dp)
         LazyColumn(
             modifier = modifier,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             items(vaultItems, key = { it.id }) { vaultItem ->
                 RevealSwipe(
-                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier
+                        .dropShadow(
+                            shape = rowShape,
+                            shadow = Shadow(
+                                radius = 16.dp,
+                                spread = 0.dp,
+                                color = Color(0x0A000000),
+                                offset = DpOffset(x = 0.dp, y = 4.dp)
+                            )
+                        )
+                        .clip(rowShape),
+                    shape = rowShape,
                     closeOnContentClick = true,
                     state = rememberRevealState(directions = setOf(RevealDirection.EndToStart)),
                     backgroundCardEndColor = MaterialTheme.colorScheme.error,
+                    onContentClick = {
+                        onNavigateToDetailsScreen(vaultItem.id)
+                    },
                     onBackgroundEndClick = {
                         onDeleteRequest(vaultItem)
                         true
@@ -222,7 +246,7 @@ fun VaultData(
                         shape = shape,
                         vaultItem = vaultItem,
                         onAction = {},
-                        onPasswordCopy = {}
+                        onPasswordCopy = {},
                     )
                 }
             }

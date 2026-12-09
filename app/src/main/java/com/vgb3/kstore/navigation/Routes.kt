@@ -54,6 +54,8 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data class VaultCreate(val type: RecordFormType): AppRoute
     @Serializable
+    data class VaultDetails(val vaultId: Long): AppRoute
+    @Serializable
     data object VaultList: AppRoute
     //data object Vault: AppRoute
     @Serializable

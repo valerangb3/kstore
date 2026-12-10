@@ -1,7 +1,6 @@
 package com.vgb3.kstore.presentation.ui.widgets
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,13 +18,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vgb3.kstore.R
@@ -33,31 +35,6 @@ import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import com.vgb3.kstore.domain.model.output.VaultRecordType
 import com.vgb3.kstore.presentation.ui.widgets.utils.styleFor
 import com.vgb3.kstore.ui.theme.KStoreTheme
-
-private val titleWhiteSpace = Regex("""\s+""")
-
-private fun initialsForTitle(title: String) =
-    title
-        .split(titleWhiteSpace)
-        .mapNotNull { word -> word.firstOrNull { it.isLetter() } }
-        .take(2)
-        .joinToString(separator = "") { it.uppercaseChar().toString() }
-
-@Composable
-private fun LoginInitials(
-    initials: String,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Text(
-        modifier = modifier,
-        text = initials,
-        style = MaterialTheme.typography.bodyLarge,
-        fontWeight = FontWeight.SemiBold,
-        color = color,
-        maxLines = 1
-    )
-}
 
 @Composable
 fun VaultItemRow(
@@ -78,33 +55,14 @@ fun VaultItemRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier.size(48.dp)
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outline,
-                    shape = RoundedCornerShape(16.dp)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-
-            val initials = if (vaultItem.type == VaultRecordType.LOGIN)
-                initialsForTitle(vaultItem.title)
+        VaultItemAvatar(
+            modifier = Modifier.size(48.dp),
+            style = curStyle,
+            title = if (vaultItem.type == VaultRecordType.LOGIN)
+                vaultItem.title
             else
                 ""
-            if (initials.isNotEmpty()) {
-                LoginInitials(
-                    initials = initials,
-                    color = curStyle.tint
-                )
-            } else {
-                Icon(
-                    imageVector = curStyle.icon,
-                    contentDescription = null,
-                    tint = curStyle.tint
-                )
-            }
-        }
+        )
         Column(
             modifier = Modifier.weight(1f)
         ) {
@@ -164,8 +122,20 @@ fun VaultItemRowPreview() {
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            val rowShape = RoundedCornerShape(24.dp)
             VaultItemRow(
-                VaultItemSummary(
+                modifier = Modifier
+                    .dropShadow(
+                        shape = rowShape,
+                        shadow = Shadow(
+                            radius = 16.dp,
+                            spread = 0.dp,
+                            color = Color(0x0A000000),
+                            offset = DpOffset(x = 0.dp, y = 4.dp)
+                        )
+                    )
+                    .clip(rowShape),
+                vaultItem = VaultItemSummary(
                     id = 1,
                     title = "youtube",
                     subTitle = "vgb3@gmail.com",
@@ -177,7 +147,18 @@ fun VaultItemRowPreview() {
                 )
             )
             VaultItemRow(
-                VaultItemSummary(
+                modifier = Modifier
+                    .dropShadow(
+                        shape = rowShape,
+                        shadow = Shadow(
+                            radius = 16.dp,
+                            spread = 0.dp,
+                            color = Color(0x0A000000),
+                            offset = DpOffset(x = 0.dp, y = 4.dp)
+                        )
+                    )
+                    .clip(rowShape),
+                vaultItem = VaultItemSummary(
                     id = 1,
                     title = "",
                     subTitle = "vgb3@gmail.com",
@@ -189,7 +170,18 @@ fun VaultItemRowPreview() {
                 )
             )
             VaultItemRow(
-                VaultItemSummary(
+                modifier = Modifier
+                    .dropShadow(
+                        shape = rowShape,
+                        shadow = Shadow(
+                            radius = 16.dp,
+                            spread = 0.dp,
+                            color = Color(0x0A000000),
+                            offset = DpOffset(x = 0.dp, y = 4.dp)
+                        )
+                    )
+                    .clip(rowShape),
+                vaultItem = VaultItemSummary(
                     id = 1,
                     title = "t-bank",
                     subTitle = "•••• 1357",
@@ -201,7 +193,18 @@ fun VaultItemRowPreview() {
                 )
             )
             VaultItemRow(
-                VaultItemSummary(
+                modifier = Modifier
+                    .dropShadow(
+                        shape = rowShape,
+                        shadow = Shadow(
+                            radius = 16.dp,
+                            spread = 0.dp,
+                            color = Color(0x0A000000),
+                            offset = DpOffset(x = 0.dp, y = 4.dp)
+                        )
+                    )
+                    .clip(rowShape),
+                vaultItem = VaultItemSummary(
                     id = 1,
                     title = "wifi",
                     subTitle = "wifi password 357",

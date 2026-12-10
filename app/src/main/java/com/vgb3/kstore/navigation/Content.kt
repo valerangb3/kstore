@@ -69,7 +69,7 @@ fun entryProvider(
             categoryId = 1
         )
         VaultDetailScreen(
-            vaultLoginItem = vaultItem,
+            vaultItem = vaultItem,
             onBack = {
                 navigator.removeLast()
             }

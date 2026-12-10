@@ -50,7 +50,7 @@ import com.vgb3.kstore.presentation.ui.widgets.DeleteVaultItemDialog
 import com.vgb3.kstore.presentation.ui.widgets.EmptyVault
 import com.vgb3.kstore.presentation.ui.widgets.VaultItemRow
 import com.vgb3.kstore.presentation.ui.widgets.RecordTypeButton
-import com.vgb3.kstore.presentation.ui.widgets.styleFor
+import com.vgb3.kstore.presentation.ui.widgets.utils.styleFor
 import com.vgb3.kstore.ui.theme.KStoreTheme
 import de.charlex.compose.RevealDirection
 import de.charlex.compose.RevealSwipe

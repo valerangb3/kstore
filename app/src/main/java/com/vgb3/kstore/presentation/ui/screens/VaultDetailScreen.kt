@@ -2,6 +2,7 @@ package com.vgb3.kstore.presentation.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +30,7 @@ import com.vgb3.kstore.domain.model.output.VaultRecordType
 import com.vgb3.kstore.presentation.model.DetailHeaderUi
 import com.vgb3.kstore.presentation.ui.widgets.CommonTopBar
 import com.vgb3.kstore.presentation.ui.widgets.Favorites
+import com.vgb3.kstore.presentation.ui.widgets.GroupContent
 import com.vgb3.kstore.presentation.ui.widgets.VaultItemAvatar
 import com.vgb3.kstore.presentation.ui.widgets.utils.RecordTypeStyle
 import com.vgb3.kstore.presentation.ui.widgets.utils.styleFor
@@ -167,10 +169,14 @@ fun VaultContentDetail(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
-        DetailHeader(
-            headerData = headerData,
-            style = style,
-        )
+        GroupContent(
+            contentPadding = PaddingValues(12.dp)
+        ) {
+            DetailHeader(
+                headerData = headerData,
+                style = style,
+            )
+        }
     }
 }
 

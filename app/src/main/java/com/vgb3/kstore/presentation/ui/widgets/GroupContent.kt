@@ -3,6 +3,7 @@ package com.vgb3.kstore.presentation.ui.widgets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,6 +32,7 @@ import com.vgb3.kstore.ui.theme.KStoreTheme
 @Composable
 fun GroupContent(
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(24.dp),
     content: @Composable () -> Unit
 ) {
     val boxShape = RoundedCornerShape(16.dp)
@@ -55,7 +57,7 @@ fun GroupContent(
                 color = MaterialTheme.colorScheme.surface,
                 shape = boxShape
             )
-            .padding(24.dp)
+            .padding(contentPadding)
     ) {
         content()
     }

@@ -34,6 +34,7 @@ import com.vgb3.kstore.R
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import com.vgb3.kstore.domain.model.output.VaultRecordType
 import com.vgb3.kstore.presentation.ui.widgets.utils.styleFor
+import com.vgb3.kstore.presentation.utils.initialsForTitle
 import com.vgb3.kstore.ui.theme.KStoreTheme
 
 @Composable
@@ -58,10 +59,10 @@ fun VaultItemRow(
         VaultItemAvatar(
             modifier = Modifier.size(48.dp),
             style = curStyle,
-            title = if (vaultItem.type == VaultRecordType.LOGIN)
-                vaultItem.title
+            initials = if (vaultItem.type == VaultRecordType.LOGIN && vaultItem.title.isNotBlank())
+                initialsForTitle(vaultItem.title)
             else
-                ""
+                "",
         )
         Column(
             modifier = Modifier.weight(1f)

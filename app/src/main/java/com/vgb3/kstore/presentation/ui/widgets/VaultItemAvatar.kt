@@ -14,15 +14,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vgb3.kstore.presentation.ui.widgets.utils.RecordTypeStyle
 
-private val titleWhiteSpace = Regex("""\s+""")
-
-private fun initialsForTitle(title: String) =
-    title
-        .split(titleWhiteSpace)
-        .mapNotNull { word -> word.firstOrNull { it.isLetter() } }
-        .take(2)
-        .joinToString(separator = "") { it.uppercaseChar().toString() }
-
 @Composable
 private fun LoginInitials(
     initials: String,
@@ -43,7 +34,7 @@ private fun LoginInitials(
 fun VaultItemAvatar(
     style: RecordTypeStyle,
     modifier: Modifier = Modifier,
-    title: String = "",
+    initials: String = "",
     shape: RoundedCornerShape = RoundedCornerShape(16.dp)
 ) {
     Box(
@@ -51,10 +42,6 @@ fun VaultItemAvatar(
             .background(style.container, shape),
         contentAlignment = Alignment.Center
     ) {
-        val initials = if (title.isNotEmpty())
-            initialsForTitle(title)
-        else
-            ""
         if (initials.isNotEmpty()) {
             LoginInitials(
                 initials = initials,

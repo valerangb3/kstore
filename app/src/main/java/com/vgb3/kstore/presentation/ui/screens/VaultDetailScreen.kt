@@ -26,20 +26,20 @@ import androidx.compose.ui.unit.sp
 import com.vgb3.kstore.R
 import com.vgb3.kstore.domain.model.output.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultRecordType
+import com.vgb3.kstore.presentation.model.DetailHeaderUi
 import com.vgb3.kstore.presentation.ui.widgets.CommonTopBar
 import com.vgb3.kstore.presentation.ui.widgets.Favorites
 import com.vgb3.kstore.presentation.ui.widgets.VaultItemAvatar
 import com.vgb3.kstore.presentation.ui.widgets.utils.RecordTypeStyle
 import com.vgb3.kstore.presentation.ui.widgets.utils.styleFor
+import com.vgb3.kstore.presentation.utils.initialsForTitle
 import com.vgb3.kstore.ui.theme.KStoreIcons
 import com.vgb3.kstore.ui.theme.KStoreTheme
 
 @Composable
 private fun DetailHeader(
-    label: String,
-    value: String,
+    headerData: DetailHeaderUi,
     modifier: Modifier = Modifier,
-    inFavourite: Boolean = false,
     style: RecordTypeStyle = RecordTypeStyle(
         R.string.type_unknown,
         R.string.type_unknown_sub,
@@ -47,7 +47,6 @@ private fun DetailHeader(
         MaterialTheme.colorScheme.onSurfaceVariant,
         MaterialTheme.colorScheme.surfaceVariant
     ),
-    avatarTitle: String = ""
 ) {
     val avatarShape = RoundedCornerShape(12.dp)
     Row(
@@ -58,14 +57,17 @@ private fun DetailHeader(
         VaultItemAvatar(
             modifier = Modifier.size(44.dp),
             style = style,
-            title = avatarTitle,
+            initials = if (headerData.recordType == VaultRecordType.LOGIN && headerData.title.isNotBlank())
+                initialsForTitle(headerData.title)
+            else
+                "",
             shape = avatarShape
         )
         Column(
             modifier = Modifier.weight(1f)
         ) {
             Text(
-                text = label,
+                text = headerData.title.ifBlank { stringResource(R.string.vault_item_untitled) },
                 maxLines = 1,
                 fontSize = 16.sp,
                 overflow = TextOverflow.Ellipsis,
@@ -74,19 +76,21 @@ private fun DetailHeader(
                 style = MaterialTheme.typography.bodyLarge,
                 lineHeight = 22.sp
             )
-            Text(
-                text = value,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Normal,
-                lineHeight = 18.sp
-            )
+            headerData.categoryText?.let { text ->
+                Text(
+                    text = text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Normal,
+                    lineHeight = 18.sp
+                )
+            }
         }
         Favorites(
-            inFavourite = inFavourite,
+            inFavourite = headerData.isFavorite,
             onClick = {},
             tint = style.tint
         )
@@ -97,14 +101,30 @@ private fun DetailHeader(
 @Composable
 fun VaultDetailScreen(
     vaultItem: VaultItem,
+    headerTitle: String? = null,//todo: delete param after impl task
     onBack: () -> Unit
 ) {
-    val recordType = when (vaultItem) {
-        is VaultItem.VaultLogin -> VaultRecordType.LOGIN
-        is VaultItem.VaultBankCard -> VaultRecordType.BANK_CARD
-        is VaultItem.VaultSecureNote -> VaultRecordType.SECURE_NOTE
+    val headerData = when (vaultItem) {
+        is VaultItem.VaultLogin -> DetailHeaderUi(
+            title = vaultItem.title,
+            categoryText = headerTitle,
+            recordType = VaultRecordType.LOGIN,
+            isFavorite = vaultItem.isFavorite
+        )
+        is VaultItem.VaultBankCard -> DetailHeaderUi(
+            title = vaultItem.title,
+            categoryText = headerTitle,
+            recordType = VaultRecordType.BANK_CARD,
+            isFavorite = vaultItem.isFavorite
+        )
+        is VaultItem.VaultSecureNote -> DetailHeaderUi(
+            title = vaultItem.title,
+            categoryText = headerTitle,
+            recordType = VaultRecordType.SECURE_NOTE,
+            isFavorite = vaultItem.isFavorite
+        )
     }
-    val style = styleFor(recordType)
+    val style = styleFor(headerData.recordType)
     Scaffold(
         topBar = {
             CommonTopBar(
@@ -120,13 +140,13 @@ fun VaultDetailScreen(
                         )
                     }
                 },
-                title = "Логин и пароль",
+                title = stringResource(style.title),
                 modifier = Modifier,
             )
         }
     ) { innerPadding ->
             VaultContentDetail(
-                vaultItem = vaultItem,
+                headerData = headerData,
                 style = style,
                 modifier = Modifier
                     .padding(innerPadding)
@@ -142,21 +162,14 @@ fun VaultDetailScreen(
 
 @Composable
 fun VaultContentDetail(
-    vaultItem: VaultItem,
+    headerData: DetailHeaderUi,
     style: RecordTypeStyle,
     modifier: Modifier = Modifier
 ) {
-    val avatarTitle = if (vaultItem is VaultItem.VaultLogin)
-        vaultItem.title
-    else
-        ""
     Column(modifier = modifier) {
         DetailHeader(
-            avatarTitle = avatarTitle,
+            headerData = headerData,
             style = style,
-            label = "GitHub Work",
-            value = "Работа",
-            inFavourite = vaultItem.isFavorite
         )
     }
 }
@@ -167,7 +180,7 @@ private fun DetailHeaderPreview() {
     val now = System.currentTimeMillis()
     val vaultItem = VaultItem.VaultLogin(
         id = 0L,
-        title = "ya.ru",
+        title = "GitHub Work",
         url = "ya.ru",
         login = "foo",
         password = "bar",
@@ -178,6 +191,7 @@ private fun DetailHeaderPreview() {
     )
     KStoreTheme {
         VaultDetailScreen(
+            headerTitle = "Тестовая категория (придет из vm)",
             vaultItem = vaultItem,
             onBack = {}
         )

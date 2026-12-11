@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,10 +27,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vgb3.kstore.R
+import com.vgb3.kstore.domain.model.VaultField
 import com.vgb3.kstore.domain.model.output.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultRecordType
+import com.vgb3.kstore.presentation.model.DetailDataUi
+import com.vgb3.kstore.presentation.model.DetailFieldUi
+import com.vgb3.kstore.presentation.model.DetailFieldsUi
+import com.vgb3.kstore.presentation.model.DetailFooterUi
 import com.vgb3.kstore.presentation.model.DetailHeaderUi
 import com.vgb3.kstore.presentation.ui.widgets.CommonTopBar
+import com.vgb3.kstore.presentation.ui.widgets.DetailField
 import com.vgb3.kstore.presentation.ui.widgets.Favorites
 import com.vgb3.kstore.presentation.ui.widgets.GroupContent
 import com.vgb3.kstore.presentation.ui.widgets.VaultItemAvatar
@@ -37,6 +45,7 @@ import com.vgb3.kstore.presentation.ui.widgets.utils.styleFor
 import com.vgb3.kstore.presentation.utils.initialsForTitle
 import com.vgb3.kstore.ui.theme.KStoreIcons
 import com.vgb3.kstore.ui.theme.KStoreTheme
+import java.util.Locale.getDefault
 
 @Composable
 private fun DetailHeader(
@@ -100,33 +109,13 @@ private fun DetailHeader(
 }
 
 
+
 @Composable
 fun VaultDetailScreen(
-    vaultItem: VaultItem,
-    headerTitle: String? = null,//todo: delete param after impl task
+    detailData: DetailDataUi,
     onBack: () -> Unit
 ) {
-    val headerData = when (vaultItem) {
-        is VaultItem.VaultLogin -> DetailHeaderUi(
-            title = vaultItem.title,
-            categoryText = headerTitle,
-            recordType = VaultRecordType.LOGIN,
-            isFavorite = vaultItem.isFavorite
-        )
-        is VaultItem.VaultBankCard -> DetailHeaderUi(
-            title = vaultItem.title,
-            categoryText = headerTitle,
-            recordType = VaultRecordType.BANK_CARD,
-            isFavorite = vaultItem.isFavorite
-        )
-        is VaultItem.VaultSecureNote -> DetailHeaderUi(
-            title = vaultItem.title,
-            categoryText = headerTitle,
-            recordType = VaultRecordType.SECURE_NOTE,
-            isFavorite = vaultItem.isFavorite
-        )
-    }
-    val style = styleFor(headerData.recordType)
+    val style = styleFor(detailData.headerUi.recordType)
     Scaffold(
         topBar = {
             CommonTopBar(
@@ -148,7 +137,7 @@ fun VaultDetailScreen(
         }
     ) { innerPadding ->
             VaultContentDetail(
-                headerData = headerData,
+                detailData = detailData,
                 style = style,
                 modifier = Modifier
                     .padding(innerPadding)
@@ -164,18 +153,79 @@ fun VaultDetailScreen(
 
 @Composable
 fun VaultContentDetail(
-    headerData: DetailHeaderUi,
+    detailData: DetailDataUi,
     style: RecordTypeStyle,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
         GroupContent(
             contentPadding = PaddingValues(12.dp)
         ) {
             DetailHeader(
-                headerData = headerData,
+                headerData = detailData.headerUi,
                 style = style,
             )
+        }
+        GroupContent(
+            contentPadding = PaddingValues(horizontal = 12.dp)
+        ) {
+            Column {
+                detailData.fieldsUi.items.forEachIndexed { index, detailDataUi ->
+                    if (index > 0) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                    val actions: (@Composable RowScope.() -> Unit)? = when (detailDataUi.vaultField) {
+                        VaultField.LOGIN_VAULT_LOGIN ->  {
+                            {
+                                IconButton(onClick = {}) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.copy),
+                                        contentDescription = "Копировать логин"
+                                    )
+                                }
+                            }
+                        }
+                        VaultField.LOGIN_VAULT_PASSWORD -> {
+                            {
+                                IconButton(onClick = {}) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.copy),
+                                        contentDescription = "Копировать логин"
+                                    )
+                                }
+                            }
+                        }
+                        VaultField.BANK_CARD_NUMBER -> {
+                            {
+                                IconButton(onClick = {}) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.copy),
+                                        contentDescription = "Копировать логин"
+                                    )
+                                }
+                            }
+                        }
+                        VaultField.BANK_CARD_CVV -> {
+                            {
+                                IconButton(onClick = {}) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.copy),
+                                        contentDescription = "Копировать логин"
+                                    )
+                                }
+                            }
+                        }
+                        else -> null
+                    }
+                    DetailField(
+                        field = detailDataUi,
+                        actions = actions
+                    )
+                }
+            }
         }
     }
 }
@@ -195,10 +245,100 @@ private fun DetailHeaderPreview() {
         isFavorite = true,
         categoryId = 1
     )
+    val headerTitle = "Тестовая категория (придет из vm)"
+    val detailDataLogin = DetailDataUi(
+        headerUi = DetailHeaderUi(
+            title = vaultItem.title,
+            categoryText = headerTitle,
+            recordType = VaultRecordType.LOGIN,
+            isFavorite = vaultItem.isFavorite
+        ),
+        fieldsUi = DetailFieldsUi(
+            items = listOf(
+                DetailFieldUi(
+                    label = stringResource(R.string.field_site_app),
+                    value = vaultItem.url,
+                    vaultField = VaultField.LOGIN_VAULT_URL
+                ),
+                DetailFieldUi(
+                    label = stringResource(R.string.field_login_email),
+                    value = vaultItem.login,
+                    vaultField = VaultField.LOGIN_VAULT_LOGIN
+                ),
+                DetailFieldUi(
+                    label = stringResource(R.string.field_password),
+                    value = vaultItem.password,
+                    vaultField = VaultField.LOGIN_VAULT_PASSWORD
+                )
+            )
+        ),
+        footerUi = DetailFooterUi(
+            created = now.toString(),
+            updated = now.toString()
+        )
+    )
+    val detailDataBank = DetailDataUi(
+        headerUi = DetailHeaderUi(
+            title = "T-Bank",
+            categoryText = "Личное",
+            recordType = VaultRecordType.BANK_CARD,
+            isFavorite = true
+        ),
+        fieldsUi = DetailFieldsUi(
+            items = listOf(
+                DetailFieldUi(
+                    label = stringResource(R.string.field_card_holder),
+                    value = "Valery Karev".uppercase(getDefault()),
+                    vaultField = VaultField.BANK_CARD_HOLDER
+                ),
+                DetailFieldUi(
+                    label = stringResource(R.string.field_card_number),
+                    value = "•••• •••• •••• ••••",
+                    vaultField = VaultField.BANK_CARD_NUMBER
+                ),
+                DetailFieldUi(
+                    label = stringResource(R.string.field_card_expiry),
+                    value = "08/29",
+                    vaultField = VaultField.BANK_CARD_EXPIRY
+                ),
+                DetailFieldUi(
+                    label = stringResource(R.string.field_cvv),
+                    value = "•••",
+                    vaultField = VaultField.BANK_CARD_CVV
+                )
+            )
+        ),
+        footerUi = DetailFooterUi(
+            created = now.toString(),
+            updated = now.toString()
+        )
+    )
+
+    val detailDataSecure = DetailDataUi(
+        headerUi = DetailHeaderUi(
+            title = "Wi-fi",
+            categoryText = "Работа",
+            recordType = VaultRecordType.SECURE_NOTE,
+            isFavorite = false
+        ),
+        fieldsUi = DetailFieldsUi(
+            items = listOf(
+                DetailFieldUi(
+                    label = stringResource(R.string.field_note_text),
+                    value = vaultItem.url,
+                    vaultField = VaultField.SECURE_NOTE_TEXT
+                )
+            )
+        ),
+        footerUi = DetailFooterUi(
+            created = now.toString(),
+            updated = now.toString()
+        )
+    )
+
     KStoreTheme {
         VaultDetailScreen(
-            headerTitle = "Тестовая категория (придет из vm)",
-            vaultItem = vaultItem,
+            detailData = detailDataLogin,
             onBack = {}
         )
     }

@@ -108,4 +108,15 @@
 
     <string name="add_to_favourites">Добавить в избранное</string>
     <string name="delete_from_favourites">Удалить из избранного</string>
+
+    <string name="field_site_app">Сайт / приложение</string>
+    <string name="field_login_email">Логин / Email</string>
+    <string name="field_password">Пароль</string>
+
+    <string name="field_card_holder">Держатель карты</string>
+    <string name="field_card_number">Номер карты</string>
+    <string name="field_card_expiry">Срок действия</string>
+    <string name="field_cvv">Код безопасности</string>
+
+    <string name="field_note_text">Текст заметки</string>
 </resources>

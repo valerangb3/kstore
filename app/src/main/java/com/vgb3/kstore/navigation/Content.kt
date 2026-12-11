@@ -1,18 +1,25 @@
 package com.vgb3.kstore.navigation
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import com.vgb3.kstore.R
+import com.vgb3.kstore.domain.model.VaultField
 import com.vgb3.kstore.domain.model.output.VaultItem
+import com.vgb3.kstore.domain.model.output.VaultRecordType
 import com.vgb3.kstore.presentation.VaultFormViewModel
 import com.vgb3.kstore.presentation.VaultViewModel
+import com.vgb3.kstore.presentation.model.DetailDataUi
+import com.vgb3.kstore.presentation.model.DetailFieldUi
+import com.vgb3.kstore.presentation.model.DetailFieldsUi
+import com.vgb3.kstore.presentation.model.DetailFooterUi
+import com.vgb3.kstore.presentation.model.DetailHeaderUi
 import com.vgb3.kstore.presentation.ui.screens.CreateRecordScreen
 import com.vgb3.kstore.presentation.ui.screens.SettingsScreen
 import com.vgb3.kstore.presentation.ui.screens.VaultDetailScreen
@@ -68,8 +75,40 @@ fun entryProvider(
             isFavorite = false,
             categoryId = 1
         )
+        val headerTitle = "Тестовая категория (придет из vm)"
+        val detailDataLogin = DetailDataUi(
+            headerUi = DetailHeaderUi(
+                title = vaultItem.title,
+                categoryText = headerTitle,
+                recordType = VaultRecordType.LOGIN,
+                isFavorite = vaultItem.isFavorite
+            ),
+            fieldsUi = DetailFieldsUi(
+                items = listOf(
+                    DetailFieldUi(
+                        label = stringResource(R.string.field_site_app),
+                        value = vaultItem.url,
+                        vaultField = VaultField.LOGIN_VAULT_URL
+                    ),
+                    DetailFieldUi(
+                        label = stringResource(R.string.field_login_email),
+                        value = vaultItem.login,
+                        vaultField = VaultField.LOGIN_VAULT_LOGIN
+                    ),
+                    DetailFieldUi(
+                        label = stringResource(R.string.field_password),
+                        value = vaultItem.password,
+                        vaultField = VaultField.LOGIN_VAULT_PASSWORD
+                    )
+                )
+            ),
+            footerUi = DetailFooterUi(
+                created = now.toString(),
+                updated = now.toString()
+            )
+        )
         VaultDetailScreen(
-            vaultItem = vaultItem,
+            detailData = detailDataLogin,
             onBack = {
                 navigator.removeLast()
             }

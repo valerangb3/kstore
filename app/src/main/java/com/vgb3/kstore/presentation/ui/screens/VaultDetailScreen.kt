@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -17,6 +20,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -155,7 +162,8 @@ fun VaultDetailScreen(
 fun VaultContentDetail(
     detailData: DetailDataUi,
     style: RecordTypeStyle,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCopyField: (VaultField) -> Unit = {}
 ) {
     Column(
         modifier = modifier,
@@ -177,23 +185,59 @@ fun VaultContentDetail(
                     if (index > 0) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
+                    var isVisible by remember(detailDataUi.vaultField) { mutableStateOf(false) }
+
+                    val needHide = detailDataUi.vaultField  == VaultField.LOGIN_VAULT_PASSWORD ||
+                            detailDataUi.vaultField == VaultField.BANK_CARD_NUMBER ||
+                            detailDataUi.vaultField == VaultField.BANK_CARD_CVV
+                    val displayValue = if (needHide && !isVisible) {
+                        when (detailDataUi.vaultField) {
+                            VaultField.LOGIN_VAULT_PASSWORD -> "••••••••"
+                            VaultField.BANK_CARD_NUMBER -> "•••• •••• •••• ••••"
+                            VaultField.BANK_CARD_CVV -> "•••"
+                        }
+                    } else {
+                        detailDataUi.value
+                    }
+
                     val actions: (@Composable RowScope.() -> Unit)? = when (detailDataUi.vaultField) {
                         VaultField.LOGIN_VAULT_LOGIN ->  {
                             {
-                                IconButton(onClick = {}) {
+                                IconButton(onClick = { onCopyField(detailDataUi.vaultField) }) {
                                     Icon(
                                         painter = painterResource(R.drawable.copy),
-                                        contentDescription = "Копировать логин"
+                                        contentDescription = stringResource(R.string.copy_login_description),
+                                        tint = KStoreTheme.colors.placeholderText
                                     )
                                 }
                             }
                         }
                         VaultField.LOGIN_VAULT_PASSWORD -> {
                             {
-                                IconButton(onClick = {}) {
+                                IconButton(
+                                    onClick = { isVisible = !isVisible }
+                                ) {
+                                    Icon(
+                                        imageVector = if (isVisible) {
+                                            Icons.Outlined.Visibility
+                                        } else {
+                                            Icons.Outlined.VisibilityOff
+                                        },
+                                        contentDescription = stringResource(
+                                            if (isVisible) {
+                                                R.string.hide_password
+                                            } else {
+                                                R.string.show_password
+                                            }
+                                        ),
+                                        tint = KStoreTheme.colors.placeholderText
+                                    )
+                                }
+                                IconButton(onClick = { onCopyField(detailDataUi.vaultField) }) {
                                     Icon(
                                         painter = painterResource(R.drawable.copy),
-                                        contentDescription = "Копировать логин"
+                                        contentDescription = stringResource(R.string.copy_password_description),
+                                        tint = KStoreTheme.colors.placeholderText
                                     )
                                 }
                             }
@@ -203,7 +247,8 @@ fun VaultContentDetail(
                                 IconButton(onClick = {}) {
                                     Icon(
                                         painter = painterResource(R.drawable.copy),
-                                        contentDescription = "Копировать логин"
+                                        contentDescription = stringResource(R.string.copy_card_number_description),
+                                        tint = KStoreTheme.colors.placeholderText
                                     )
                                 }
                             }
@@ -213,7 +258,8 @@ fun VaultContentDetail(
                                 IconButton(onClick = {}) {
                                     Icon(
                                         painter = painterResource(R.drawable.copy),
-                                        contentDescription = "Копировать логин"
+                                        contentDescription = stringResource(R.string.copy_cvv_description),
+                                        tint = KStoreTheme.colors.placeholderText
                                     )
                                 }
                             }
@@ -222,7 +268,8 @@ fun VaultContentDetail(
                     }
                     DetailField(
                         field = detailDataUi,
-                        actions = actions
+                        actions = actions,
+                        displayValue = displayValue
                     )
                 }
             }

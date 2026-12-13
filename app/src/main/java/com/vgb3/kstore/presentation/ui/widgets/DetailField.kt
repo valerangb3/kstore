@@ -23,6 +23,7 @@ import com.vgb3.kstore.ui.theme.KStoreTheme
 @Composable
 fun DetailField(
     field: DetailFieldUi,
+    displayValue: String,
     modifier: Modifier = Modifier,
     actions: (@Composable RowScope.() -> Unit)? = null
 ) {
@@ -45,7 +46,7 @@ fun DetailField(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = field.value,
+                text = displayValue,
                 fontSize = 15.sp,
                 lineHeight = 20.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -83,9 +84,18 @@ fun DetailFieldPreview() {
                 contentPadding = PaddingValues(horizontal = 12.dp)
             ) {
                 Column {
-                    DetailField(detailField1)
-                    DetailField(detailField2)
-                    DetailField(detailField3)
+                    DetailField(
+                        field = detailField1,
+                        displayValue = "https://github.com"
+                    )
+                    DetailField(
+                        field = detailField2,
+                        displayValue = "alex@example.com"
+                    )
+                    DetailField(
+                        field = detailField3,
+                        displayValue = "••••••••"
+                    )
                 }
             }
         }

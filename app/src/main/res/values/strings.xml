@@ -119,4 +119,9 @@
     <string name="field_cvv">Код безопасности</string>
 
     <string name="field_note_text">Текст заметки</string>
+
+    <string name="copy_login_description">Копировать логин</string>
+    <string name="copy_password_description">Копировать пароль</string>
+    <string name="copy_card_number_description">Копировать номер карты</string>
+    <string name="copy_cvv_description">Копировать код безопасности</string>
 </resources>

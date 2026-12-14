@@ -1,5 +1,7 @@
 package com.vgb3.kstore.presentation.ui.screens
 
+import android.content.ClipData
+import android.os.PersistableBundle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,7 +11,9 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -23,9 +27,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,9 +56,11 @@ import com.vgb3.kstore.presentation.ui.widgets.GroupContent
 import com.vgb3.kstore.presentation.ui.widgets.VaultItemAvatar
 import com.vgb3.kstore.presentation.ui.widgets.utils.RecordTypeStyle
 import com.vgb3.kstore.presentation.ui.widgets.utils.styleFor
+import com.vgb3.kstore.presentation.utils.formatCardNumber
 import com.vgb3.kstore.presentation.utils.initialsForTitle
 import com.vgb3.kstore.ui.theme.KStoreIcons
 import com.vgb3.kstore.ui.theme.KStoreTheme
+import kotlinx.coroutines.launch
 import java.util.Locale.getDefault
 
 @Composable
@@ -163,10 +172,20 @@ fun VaultContentDetail(
     detailData: DetailDataUi,
     style: RecordTypeStyle,
     modifier: Modifier = Modifier,
-    onCopyField: (VaultField) -> Unit = {}
 ) {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    fun copyField(field: DetailFieldUi, sensitive: Boolean) {
+        val clip = ClipData.newPlainText(field.label, field.value)
+        if (sensitive) {
+            clip.description.extras = PersistableBundle().apply {
+                putBoolean("android.content.extra.IS_SENSITIVE", true)
+            }
+        }
+        scope.launch { clipboard.setClipEntry(ClipEntry(clip)) }
+    }
     Column(
-        modifier = modifier,
+        modifier = modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         GroupContent(
@@ -187,23 +206,18 @@ fun VaultContentDetail(
                     }
                     var isVisible by remember(detailDataUi.vaultField) { mutableStateOf(false) }
 
-                    val needHide = detailDataUi.vaultField  == VaultField.LOGIN_VAULT_PASSWORD ||
-                            detailDataUi.vaultField == VaultField.BANK_CARD_NUMBER ||
-                            detailDataUi.vaultField == VaultField.BANK_CARD_CVV
-                    val displayValue = if (needHide && !isVisible) {
-                        when (detailDataUi.vaultField) {
-                            VaultField.LOGIN_VAULT_PASSWORD -> "••••••••"
-                            VaultField.BANK_CARD_NUMBER -> "•••• •••• •••• ••••"
-                            VaultField.BANK_CARD_CVV -> "•••"
-                        }
-                    } else {
-                        detailDataUi.value
+                    val value = detailDataUi.value
+                    val displayValue = when (detailDataUi.vaultField) {
+                        VaultField.BANK_CARD_NUMBER -> formatCardNumber(value, masked = !isVisible)
+                        VaultField.LOGIN_VAULT_PASSWORD -> if (isVisible) value else "••••••••"
+                        VaultField.BANK_CARD_CVV -> if (isVisible) value else "•".repeat(value.count(Char::isDigit))
+                        else -> value
                     }
 
                     val actions: (@Composable RowScope.() -> Unit)? = when (detailDataUi.vaultField) {
                         VaultField.LOGIN_VAULT_LOGIN ->  {
                             {
-                                IconButton(onClick = { onCopyField(detailDataUi.vaultField) }) {
+                                IconButton(onClick = { copyField(detailDataUi, false) }) {
                                     Icon(
                                         painter = painterResource(R.drawable.copy),
                                         contentDescription = stringResource(R.string.copy_login_description),
@@ -214,9 +228,7 @@ fun VaultContentDetail(
                         }
                         VaultField.LOGIN_VAULT_PASSWORD -> {
                             {
-                                IconButton(
-                                    onClick = { isVisible = !isVisible }
-                                ) {
+                                IconButton(onClick = { isVisible = !isVisible }) {
                                     Icon(
                                         imageVector = if (isVisible) {
                                             Icons.Outlined.Visibility
@@ -233,7 +245,7 @@ fun VaultContentDetail(
                                         tint = KStoreTheme.colors.placeholderText
                                     )
                                 }
-                                IconButton(onClick = { onCopyField(detailDataUi.vaultField) }) {
+                                IconButton(onClick = { copyField(detailDataUi, true) }) {
                                     Icon(
                                         painter = painterResource(R.drawable.copy),
                                         contentDescription = stringResource(R.string.copy_password_description),
@@ -244,7 +256,24 @@ fun VaultContentDetail(
                         }
                         VaultField.BANK_CARD_NUMBER -> {
                             {
-                                IconButton(onClick = {}) {
+                                IconButton(onClick = { isVisible = !isVisible }) {
+                                    Icon(
+                                        imageVector = if (isVisible) {
+                                            Icons.Outlined.Visibility
+                                        } else {
+                                            Icons.Outlined.VisibilityOff
+                                        },
+                                        contentDescription = stringResource(
+                                            if (isVisible) {
+                                                R.string.hide_bank_card_number
+                                            } else {
+                                                R.string.show_bank_card_number
+                                            }
+                                        ),
+                                        tint = KStoreTheme.colors.placeholderText
+                                    )
+                                }
+                                IconButton(onClick = { copyField(detailDataUi, true) }) {
                                     Icon(
                                         painter = painterResource(R.drawable.copy),
                                         contentDescription = stringResource(R.string.copy_card_number_description),
@@ -255,7 +284,24 @@ fun VaultContentDetail(
                         }
                         VaultField.BANK_CARD_CVV -> {
                             {
-                                IconButton(onClick = {}) {
+                                IconButton(onClick = { isVisible = !isVisible }) {
+                                    Icon(
+                                        imageVector = if (isVisible) {
+                                            Icons.Outlined.Visibility
+                                        } else {
+                                            Icons.Outlined.VisibilityOff
+                                        },
+                                        contentDescription = stringResource(
+                                            if (isVisible) {
+                                                R.string.hide_cvv
+                                            } else {
+                                                R.string.show_cvv
+                                            }
+                                        ),
+                                        tint = KStoreTheme.colors.placeholderText
+                                    )
+                                }
+                                IconButton(onClick = { copyField(detailDataUi, true) }) {
                                     Icon(
                                         painter = painterResource(R.drawable.copy),
                                         contentDescription = stringResource(R.string.copy_cvv_description),
@@ -340,7 +386,8 @@ private fun DetailHeaderPreview() {
                 ),
                 DetailFieldUi(
                     label = stringResource(R.string.field_card_number),
-                    value = "•••• •••• •••• ••••",
+                    //"•••• •••• •••• ••••"
+                    value = "1234234534564567",
                     vaultField = VaultField.BANK_CARD_NUMBER
                 ),
                 DetailFieldUi(
@@ -350,7 +397,7 @@ private fun DetailHeaderPreview() {
                 ),
                 DetailFieldUi(
                     label = stringResource(R.string.field_cvv),
-                    value = "•••",
+                    value = "1234",
                     vaultField = VaultField.BANK_CARD_CVV
                 )
             )
@@ -372,7 +419,7 @@ private fun DetailHeaderPreview() {
             items = listOf(
                 DetailFieldUi(
                     label = stringResource(R.string.field_note_text),
-                    value = vaultItem.url,
+                    value = "пароль от wifi: qwerty\nподсказка: iq\nip: 188.168.0.1\n".repeat(12),
                     vaultField = VaultField.SECURE_NOTE_TEXT
                 )
             )
@@ -385,7 +432,7 @@ private fun DetailHeaderPreview() {
 
     KStoreTheme {
         VaultDetailScreen(
-            detailData = detailDataLogin,
+            detailData = detailDataSecure,
             onBack = {}
         )
     }

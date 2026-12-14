@@ -50,7 +50,11 @@ fun DetailField(
                 fontSize = 15.sp,
                 lineHeight = 20.sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxLines = when (field.vaultField) {
+                    VaultField.SECURE_NOTE_TEXT -> Int.MAX_VALUE
+                    VaultField.BANK_CARD_NUMBER -> 2
+                    else -> 1
+                },
                 overflow = TextOverflow.Ellipsis
             )
         }

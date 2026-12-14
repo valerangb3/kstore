@@ -92,6 +92,9 @@
     <string name="show_cvv">Показать CVV</string>
     <string name="hide_cvv">Скрыть CVV</string>
 
+    <string name="show_bank_card_number">Показать номер карты</string>
+    <string name="hide_bank_card_number">Скрыть номер карты</string>
+
     <string name="bank_card_name_placeholder">Имя фамилия</string>
     <string name="bank_card_month_placeholder">мм</string>
     <string name="bank_card_year_placeholder">гг</string>

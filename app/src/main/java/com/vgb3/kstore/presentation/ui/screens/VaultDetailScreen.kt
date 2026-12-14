@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -51,12 +53,14 @@ import com.vgb3.kstore.presentation.model.DetailFooterUi
 import com.vgb3.kstore.presentation.model.DetailHeaderUi
 import com.vgb3.kstore.presentation.ui.widgets.CommonTopBar
 import com.vgb3.kstore.presentation.ui.widgets.DetailField
+import com.vgb3.kstore.presentation.ui.widgets.DetailFooter
 import com.vgb3.kstore.presentation.ui.widgets.Favorites
 import com.vgb3.kstore.presentation.ui.widgets.GroupContent
 import com.vgb3.kstore.presentation.ui.widgets.VaultItemAvatar
 import com.vgb3.kstore.presentation.ui.widgets.utils.RecordTypeStyle
 import com.vgb3.kstore.presentation.ui.widgets.utils.styleFor
 import com.vgb3.kstore.presentation.utils.formatCardNumber
+import com.vgb3.kstore.presentation.utils.formatDateTime
 import com.vgb3.kstore.presentation.utils.initialsForTitle
 import com.vgb3.kstore.ui.theme.KStoreIcons
 import com.vgb3.kstore.ui.theme.KStoreTheme
@@ -186,7 +190,6 @@ fun VaultContentDetail(
     }
     Column(
         modifier = modifier.verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         GroupContent(
             contentPadding = PaddingValues(12.dp)
@@ -196,6 +199,7 @@ fun VaultContentDetail(
                 style = style,
             )
         }
+        Spacer(modifier = Modifier.height(14.dp))
         GroupContent(
             contentPadding = PaddingValues(horizontal = 12.dp)
         ) {
@@ -320,6 +324,8 @@ fun VaultContentDetail(
                 }
             }
         }
+        Spacer(modifier = Modifier.height(12.dp))
+        DetailFooter(detailData.footerUi)
     }
 }
 
@@ -366,8 +372,8 @@ private fun DetailHeaderPreview() {
             )
         ),
         footerUi = DetailFooterUi(
-            created = now.toString(),
-            updated = now.toString()
+            created = formatDateTime(now),
+            updated = formatDateTime(now)
         )
     )
     val detailDataBank = DetailDataUi(
@@ -403,8 +409,8 @@ private fun DetailHeaderPreview() {
             )
         ),
         footerUi = DetailFooterUi(
-            created = now.toString(),
-            updated = now.toString()
+            created = formatDateTime(now),
+            updated = null
         )
     )
 
@@ -425,14 +431,14 @@ private fun DetailHeaderPreview() {
             )
         ),
         footerUi = DetailFooterUi(
-            created = now.toString(),
-            updated = now.toString()
+            created = formatDateTime(now - 86_400_000L),
+            updated = formatDateTime(now)
         )
     )
 
     KStoreTheme {
         VaultDetailScreen(
-            detailData = detailDataSecure,
+            detailData = detailDataBank,
             onBack = {}
         )
     }

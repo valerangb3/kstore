@@ -24,6 +24,7 @@ import com.vgb3.kstore.presentation.ui.screens.CreateRecordScreen
 import com.vgb3.kstore.presentation.ui.screens.SettingsScreen
 import com.vgb3.kstore.presentation.ui.screens.VaultDetailScreen
 import com.vgb3.kstore.presentation.ui.screens.VaultScreen
+import com.vgb3.kstore.presentation.utils.formatDateTime
 
 @Composable
 fun entryProvider(
@@ -103,8 +104,10 @@ fun entryProvider(
                 )
             ),
             footerUi = DetailFooterUi(
-                created = now.toString(),
-                updated = now.toString()
+                created = formatDateTime(vaultItem.createdAt),
+                updated = vaultItem.updatedAt
+                    .takeIf { it != vaultItem.createdAt }
+                    ?.let(::formatDateTime)
             )
         )
         VaultDetailScreen(

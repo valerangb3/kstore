@@ -9,7 +9,7 @@ import com.vgb3.kstore.data.datasource.local.db.entities.VaultRecordTypeEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultCategoryEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultLoginEntity
-import com.vgb3.kstore.data.datasource.local.db.entities.VaultLoginItemEntity
+import com.vgb3.kstore.data.datasource.local.db.entities.VaultItemDetailsEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultSecureNoteEntity
 import com.vgb3.kstore.data.model.output.VaultSummaryRowData
 import kotlinx.coroutines.flow.Flow
@@ -99,6 +99,6 @@ interface VaultDao {
     suspend fun deleteVaultItem(id: Long): Int
 
     @Transaction
-    @Query("SELECT * FROM vault_table WHERE id = :vaultId AND type = 'LOGIN'")
-    fun observeVaultLoginDetails(vaultId: Long): Flow<VaultLoginItemEntity?>
+    @Query("SELECT * FROM vault_table WHERE id = :vaultId")
+    fun observeVaultDetails(vaultId: Long): Flow<VaultItemDetailsEntity?>
 }

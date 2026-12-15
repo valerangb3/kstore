@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vgb3.kstore.R
 import com.vgb3.kstore.domain.model.VaultField
-import com.vgb3.kstore.domain.model.output.VaultItem
+import com.vgb3.kstore.domain.model.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultRecordType
 import com.vgb3.kstore.presentation.model.DetailDataUi
 import com.vgb3.kstore.presentation.model.DetailFieldUi

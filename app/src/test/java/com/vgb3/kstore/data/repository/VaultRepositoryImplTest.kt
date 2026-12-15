@@ -5,7 +5,7 @@ import com.vgb3.kstore.data.datasource.local.db.entities.VaultEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultLoginEntity
 import com.vgb3.kstore.data.model.VaultItemType
 import com.vgb3.kstore.data.model.output.VaultSummaryRowData
-import com.vgb3.kstore.domain.model.output.VaultItem
+import com.vgb3.kstore.domain.model.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import com.vgb3.kstore.domain.model.output.VaultRecordType
 import io.mockk.coEvery

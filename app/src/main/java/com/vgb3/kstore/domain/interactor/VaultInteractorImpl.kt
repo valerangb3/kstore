@@ -3,9 +3,10 @@ package com.vgb3.kstore.domain.interactor
 import com.vgb3.kstore.domain.model.CreateVaultResult
 import com.vgb3.kstore.domain.model.FieldErrorCode
 import com.vgb3.kstore.domain.model.VaultField
-import com.vgb3.kstore.domain.model.input.CardExpiry
+import com.vgb3.kstore.domain.model.CardExpiry
 import com.vgb3.kstore.domain.model.input.CreateVaultItem
-import com.vgb3.kstore.domain.model.output.VaultItem
+import com.vgb3.kstore.domain.model.VaultItem
+import com.vgb3.kstore.domain.model.output.VaultItemDetails
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import com.vgb3.kstore.domain.repository.VaultRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -180,7 +181,5 @@ class VaultInteractorImpl(
         }
     }
 
-    override fun observeVaultItem(id: Long): Flow<VaultItem?> = vaultRepository
-        .observeVaultItem(id)
-        .flowOn(coroutineDispatcher)
+    override fun observeVaultItem(id: Long): Flow<VaultItemDetails?> = vaultRepository.observeVaultItem(id)
 }

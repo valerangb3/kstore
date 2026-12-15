@@ -7,7 +7,7 @@ import com.vgb3.kstore.data.datasource.local.db.entities.VaultSecureNoteEntity
 import com.vgb3.kstore.data.model.VaultData
 import com.vgb3.kstore.data.model.VaultItemType
 import com.vgb3.kstore.data.model.input.VaultSummaryData
-import com.vgb3.kstore.domain.model.output.VaultItem
+import com.vgb3.kstore.domain.model.VaultItem
 
 fun VaultSummaryData.toVaultEntity(): VaultEntity = VaultEntity(
     id = this.id,
@@ -38,7 +38,7 @@ fun VaultItem.VaultLogin.toVaultLoginData(): VaultData.VaultLogin = VaultData.Va
     categoryId = this.categoryId,
     updatedAt = this.updatedAt,
     createdAt = this.createdAt,
-    isFavorite = this.isFavorite
+    isFavorite = this.isFavorite,
 )
 
 fun VaultData.VaultLogin.toVaultLoginEntity(): VaultLoginEntity = VaultLoginEntity(

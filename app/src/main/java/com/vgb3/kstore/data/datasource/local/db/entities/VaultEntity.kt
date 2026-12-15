@@ -53,13 +53,34 @@ data class VaultLoginEntity(
     val urlString: String,
 )
 
-data class VaultLoginItemEntity(
+data class VaultItemDetailsEntity(
     @Embedded val vaultItem: VaultEntity,
+
     @Relation(
         parentColumn = "id",
         entityColumn = "vaultItemId"
     )
-    val loginInfo: VaultLoginEntity
+    val loginInfo: VaultLoginEntity?,
+
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "vaultItemId"
+    )
+    val cardInfo: VaultBankCardEntity?,
+
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "vaultItemId"
+    )
+    val noteInfo: VaultSecureNoteEntity?,
+
+    @Relation(
+        parentColumn = "categoryId",
+        entityColumn = "id",
+        entity = VaultCategoryEntity::class,
+        projection = ["key"]
+    )
+    val categoryKey: String?
 )
 
 @Entity(

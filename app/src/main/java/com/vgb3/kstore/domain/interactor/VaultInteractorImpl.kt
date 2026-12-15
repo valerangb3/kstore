@@ -179,4 +179,8 @@ class VaultInteractorImpl(
             vaultRepository.deleteVaultItem(id)
         }
     }
+
+    override fun observeVaultItem(id: Long): Flow<VaultItem?> = vaultRepository
+        .observeVaultItem(id)
+        .flowOn(coroutineDispatcher)
 }

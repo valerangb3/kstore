@@ -6,6 +6,7 @@ import com.vgb3.kstore.data.model.VaultItemType
 import com.vgb3.kstore.data.utils.map.toVaultBankCardData
 import com.vgb3.kstore.data.utils.map.toVaultBankCardEntity
 import com.vgb3.kstore.data.utils.map.toVaultEntity
+import com.vgb3.kstore.data.utils.map.toVaultItem
 import com.vgb3.kstore.data.utils.map.toVaultItemSummary
 import com.vgb3.kstore.data.utils.map.toVaultLoginData
 import com.vgb3.kstore.data.utils.map.toVaultLoginEntity
@@ -83,5 +84,12 @@ class VaultRepositoryImpl(
 
     override suspend fun deleteVaultItem(id: Long) {
         vaultDao.deleteVaultItem(id)
+    }
+
+    override fun observeVaultItem(id: Long): Flow<VaultItem?> {
+        return vaultDao
+            .observeVaultLoginDetails(id)
+            .map { it?.toVaultLoginData()?.toVaultItem() }
+            .flowOn(coroutineDispatcher)
     }
 }

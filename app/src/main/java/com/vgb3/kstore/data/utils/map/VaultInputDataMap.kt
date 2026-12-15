@@ -4,7 +4,7 @@ import com.vgb3.kstore.data.datasource.local.db.entities.VaultBankCardEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultLoginEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultSecureNoteEntity
-import com.vgb3.kstore.data.model.input.VaultData
+import com.vgb3.kstore.data.model.VaultData
 import com.vgb3.kstore.data.model.VaultItemType
 import com.vgb3.kstore.data.model.input.VaultSummaryData
 import com.vgb3.kstore.domain.model.output.VaultItem

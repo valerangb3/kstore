@@ -9,7 +9,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import com.vgb3.kstore.KStoreApplication
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import com.vgb3.kstore.domain.usecase.GetRecordTypesUseCase
-import com.vgb3.kstore.presentation.map.toUi
+import com.vgb3.kstore.presentation.utils.map.toUi
 import com.vgb3.kstore.presentation.model.VaultResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

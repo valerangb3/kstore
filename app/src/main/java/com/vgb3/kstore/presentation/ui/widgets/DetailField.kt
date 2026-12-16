@@ -11,6 +11,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -18,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vgb3.kstore.domain.model.VaultField
 import com.vgb3.kstore.presentation.model.DetailFieldUi
+import com.vgb3.kstore.presentation.utils.map.toLabelRes
 import com.vgb3.kstore.ui.theme.KStoreTheme
 
 @Composable
@@ -37,7 +39,7 @@ fun DetailField(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = field.label,
+                text = stringResource(field.vaultField.toLabelRes()),
                 color = KStoreTheme.colors.labelText,
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
@@ -68,17 +70,14 @@ fun DetailField(
 @Composable
 fun DetailFieldPreview() {
     val detailField1 = DetailFieldUi(
-        label = "Сайт",
         value = "https://github.com",
         vaultField = VaultField.LOGIN_VAULT_URL
     )
     val detailField2 = DetailFieldUi(
-        label = "Логин / Email",
         value = "alex@example.com",
         vaultField = VaultField.LOGIN_VAULT_LOGIN
     )
     val detailField3 = DetailFieldUi(
-        label = "Пароль",
         value = "••••••••",
         vaultField = VaultField.LOGIN_VAULT_PASSWORD
     )

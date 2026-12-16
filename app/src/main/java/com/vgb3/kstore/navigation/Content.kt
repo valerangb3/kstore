@@ -4,12 +4,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import com.vgb3.kstore.R
 import com.vgb3.kstore.domain.model.VaultField
 import com.vgb3.kstore.domain.model.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultRecordType
@@ -76,28 +74,24 @@ fun entryProvider(
             isFavorite = false,
             categoryId = 1
         )
-        val headerTitle = "Тестовая категория (придет из vm)"
         val detailDataLogin = DetailDataUi(
             headerUi = DetailHeaderUi(
                 title = vaultItem.title,
-                categoryText = headerTitle,
+                categoryKey = "FINANCE",
                 recordType = VaultRecordType.LOGIN,
                 isFavorite = vaultItem.isFavorite
             ),
             fieldsUi = DetailFieldsUi(
                 items = listOf(
                     DetailFieldUi(
-                        label = stringResource(R.string.field_site_app),
                         value = vaultItem.url,
                         vaultField = VaultField.LOGIN_VAULT_URL
                     ),
                     DetailFieldUi(
-                        label = stringResource(R.string.field_login_email),
                         value = vaultItem.login,
                         vaultField = VaultField.LOGIN_VAULT_LOGIN
                     ),
                     DetailFieldUi(
-                        label = stringResource(R.string.field_password),
                         value = vaultItem.password,
                         vaultField = VaultField.LOGIN_VAULT_PASSWORD
                     )

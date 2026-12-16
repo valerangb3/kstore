@@ -1,6 +1,8 @@
 package com.vgb3.kstore.presentation.utils
 
+import com.vgb3.kstore.domain.model.CardExpiry
 import java.text.DateFormat
+import java.util.Locale
 
 private val titleWhiteSpace = Regex("""\s+""")
 
@@ -24,3 +26,6 @@ internal fun formatDateTime(timeStamp: Long): String {
     )
     return formatter.format(timeStamp)
 }
+
+internal fun CardExpiry.formatExpiry(): String = "%02d/%02d"
+    .format(Locale.ROOT, expirationMonth, expirationYear)

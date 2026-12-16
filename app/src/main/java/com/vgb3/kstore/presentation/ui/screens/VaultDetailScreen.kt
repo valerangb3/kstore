@@ -62,6 +62,8 @@ import com.vgb3.kstore.presentation.ui.widgets.utils.styleFor
 import com.vgb3.kstore.presentation.utils.formatCardNumber
 import com.vgb3.kstore.presentation.utils.formatDateTime
 import com.vgb3.kstore.presentation.utils.initialsForTitle
+import com.vgb3.kstore.presentation.utils.map.toCategoryTitleRes
+import com.vgb3.kstore.presentation.utils.map.toLabelRes
 import com.vgb3.kstore.ui.theme.KStoreIcons
 import com.vgb3.kstore.ui.theme.KStoreTheme
 import kotlinx.coroutines.launch
@@ -107,9 +109,9 @@ private fun DetailHeader(
                 style = MaterialTheme.typography.bodyLarge,
                 lineHeight = 22.sp
             )
-            headerData.categoryText?.let { text ->
+            headerData.categoryKey?.let { key ->
                 Text(
-                    text = text,
+                    text = stringResource(key.toCategoryTitleRes()),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -179,8 +181,9 @@ fun VaultContentDetail(
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    fun copyField(field: DetailFieldUi, sensitive: Boolean) {
-        val clip = ClipData.newPlainText(field.label, field.value)
+    fun copyField(label: String, value: String, sensitive: Boolean) {
+
+        val clip = ClipData.newPlainText(label, value)
         if (sensitive) {
             clip.description.extras = PersistableBundle().apply {
                 putBoolean("android.content.extra.IS_SENSITIVE", true)
@@ -211,6 +214,7 @@ fun VaultContentDetail(
                     var isVisible by remember(detailDataUi.vaultField) { mutableStateOf(false) }
 
                     val value = detailDataUi.value
+                    val label = stringResource(detailDataUi.vaultField.toLabelRes())
                     val displayValue = when (detailDataUi.vaultField) {
                         VaultField.BANK_CARD_NUMBER -> formatCardNumber(value, masked = !isVisible)
                         VaultField.LOGIN_VAULT_PASSWORD -> if (isVisible) value else "••••••••"
@@ -221,7 +225,7 @@ fun VaultContentDetail(
                     val actions: (@Composable RowScope.() -> Unit)? = when (detailDataUi.vaultField) {
                         VaultField.LOGIN_VAULT_LOGIN ->  {
                             {
-                                IconButton(onClick = { copyField(detailDataUi, false) }) {
+                                IconButton(onClick = { copyField(label, value, false) }) {
                                     Icon(
                                         painter = painterResource(R.drawable.copy),
                                         contentDescription = stringResource(R.string.copy_login_description),
@@ -249,7 +253,7 @@ fun VaultContentDetail(
                                         tint = KStoreTheme.colors.placeholderText
                                     )
                                 }
-                                IconButton(onClick = { copyField(detailDataUi, true) }) {
+                                IconButton(onClick = { copyField(label, value, true) }) {
                                     Icon(
                                         painter = painterResource(R.drawable.copy),
                                         contentDescription = stringResource(R.string.copy_password_description),
@@ -277,7 +281,7 @@ fun VaultContentDetail(
                                         tint = KStoreTheme.colors.placeholderText
                                     )
                                 }
-                                IconButton(onClick = { copyField(detailDataUi, true) }) {
+                                IconButton(onClick = { copyField(label, value, true) }) {
                                     Icon(
                                         painter = painterResource(R.drawable.copy),
                                         contentDescription = stringResource(R.string.copy_card_number_description),
@@ -305,7 +309,7 @@ fun VaultContentDetail(
                                         tint = KStoreTheme.colors.placeholderText
                                     )
                                 }
-                                IconButton(onClick = { copyField(detailDataUi, true) }) {
+                                IconButton(onClick = { copyField(label, value, true) }) {
                                     Icon(
                                         painter = painterResource(R.drawable.copy),
                                         contentDescription = stringResource(R.string.copy_cvv_description),
@@ -344,28 +348,25 @@ private fun DetailHeaderPreview() {
         isFavorite = true,
         categoryId = 1
     )
-    val headerTitle = "Тестовая категория (придет из vm)"
+
     val detailDataLogin = DetailDataUi(
         headerUi = DetailHeaderUi(
             title = vaultItem.title,
-            categoryText = headerTitle,
+            categoryKey = "PERSONAL",
             recordType = VaultRecordType.LOGIN,
             isFavorite = vaultItem.isFavorite
         ),
         fieldsUi = DetailFieldsUi(
             items = listOf(
                 DetailFieldUi(
-                    label = stringResource(R.string.field_site_app),
                     value = vaultItem.url,
                     vaultField = VaultField.LOGIN_VAULT_URL
                 ),
                 DetailFieldUi(
-                    label = stringResource(R.string.field_login_email),
                     value = vaultItem.login,
                     vaultField = VaultField.LOGIN_VAULT_LOGIN
                 ),
                 DetailFieldUi(
-                    label = stringResource(R.string.field_password),
                     value = vaultItem.password,
                     vaultField = VaultField.LOGIN_VAULT_PASSWORD
                 )
@@ -379,30 +380,26 @@ private fun DetailHeaderPreview() {
     val detailDataBank = DetailDataUi(
         headerUi = DetailHeaderUi(
             title = "T-Bank",
-            categoryText = "Личное",
+            categoryKey = "WORK",
             recordType = VaultRecordType.BANK_CARD,
             isFavorite = true
         ),
         fieldsUi = DetailFieldsUi(
             items = listOf(
                 DetailFieldUi(
-                    label = stringResource(R.string.field_card_holder),
                     value = "Valery Karev".uppercase(getDefault()),
                     vaultField = VaultField.BANK_CARD_HOLDER
                 ),
                 DetailFieldUi(
-                    label = stringResource(R.string.field_card_number),
                     //"•••• •••• •••• ••••"
                     value = "1234234534564567",
                     vaultField = VaultField.BANK_CARD_NUMBER
                 ),
                 DetailFieldUi(
-                    label = stringResource(R.string.field_card_expiry),
                     value = "08/29",
                     vaultField = VaultField.BANK_CARD_EXPIRY
                 ),
                 DetailFieldUi(
-                    label = stringResource(R.string.field_cvv),
                     value = "1234",
                     vaultField = VaultField.BANK_CARD_CVV
                 )
@@ -417,14 +414,13 @@ private fun DetailHeaderPreview() {
     val detailDataSecure = DetailDataUi(
         headerUi = DetailHeaderUi(
             title = "Wi-fi",
-            categoryText = "Работа",
+            categoryKey = "FINANCE",
             recordType = VaultRecordType.SECURE_NOTE,
             isFavorite = false
         ),
         fieldsUi = DetailFieldsUi(
             items = listOf(
                 DetailFieldUi(
-                    label = stringResource(R.string.field_note_text),
                     value = "пароль от wifi: qwerty\nподсказка: iq\nip: 188.168.0.1\n".repeat(12),
                     vaultField = VaultField.SECURE_NOTE_TEXT
                 )

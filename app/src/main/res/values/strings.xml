@@ -24,6 +24,7 @@
     <string name="no_selected">Не выбрано</string>
     <string name="login_email">Логин / Email</string>
     <string name="url_title">URL</string>
+    <string name="field_url_title">Сайт</string>
     <string name="cancel">Отменить</string>
     <string name="nav_item_title_home">Главная</string>
     <string name="nav_item_title_vault">Хранилище</string>
@@ -120,8 +121,11 @@
     <string name="field_card_number">Номер карты</string>
     <string name="field_card_expiry">Срок действия</string>
     <string name="field_cvv">Код безопасности</string>
+    <string name="field_bank_title">Название карты</string>
 
     <string name="field_note_text">Текст заметки</string>
+    <string name="field_note_title">Название заметки</string>
+    <string name="field_category">Категория</string>
 
     <string name="copy_login_description">Копировать логин</string>
     <string name="copy_password_description">Копировать пароль</string>

@@ -1,4 +1,4 @@
-package com.vgb3.kstore.presentation.map
+package com.vgb3.kstore.presentation.utils.map
 
 import com.vgb3.kstore.domain.model.output.RecordType
 import com.vgb3.kstore.presentation.ui.model.RecordTypeUi

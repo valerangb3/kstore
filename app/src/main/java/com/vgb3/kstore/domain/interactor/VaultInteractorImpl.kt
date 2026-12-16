@@ -155,7 +155,6 @@ class VaultInteractorImpl(
             try {
                 CreateVaultResult.Saved(vaultRepository.createVaultItem(item))
             } catch (_: Exception) {
-
                 CreateVaultResult.SavedFailed
             }
         }

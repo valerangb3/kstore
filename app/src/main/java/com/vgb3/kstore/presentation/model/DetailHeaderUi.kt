@@ -6,5 +6,5 @@ data class DetailHeaderUi(
     val title: String,
     val recordType: VaultRecordType,
     val isFavorite: Boolean,
-    val categoryText: String? = null,
+    val categoryKey: String? = null,
 )

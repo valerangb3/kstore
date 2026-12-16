@@ -11,7 +11,7 @@ import com.vgb3.kstore.domain.model.CreateVaultResult
 import com.vgb3.kstore.domain.model.FieldErrorCode
 import com.vgb3.kstore.domain.model.input.CreateVaultItem
 import com.vgb3.kstore.domain.usecase.GetCategoriesUseCase
-import com.vgb3.kstore.presentation.map.toUi
+import com.vgb3.kstore.presentation.utils.map.toUi
 import com.vgb3.kstore.presentation.model.RecordForm
 import com.vgb3.kstore.presentation.model.RecordFormUiState
 import com.vgb3.kstore.presentation.model.VaultFormInputs

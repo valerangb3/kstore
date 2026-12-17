@@ -51,6 +51,7 @@ import com.vgb3.kstore.presentation.model.DetailFieldUi
 import com.vgb3.kstore.presentation.model.DetailFieldsUi
 import com.vgb3.kstore.presentation.model.DetailFooterUi
 import com.vgb3.kstore.presentation.model.DetailHeaderUi
+import com.vgb3.kstore.presentation.model.VaultDetailsUiState
 import com.vgb3.kstore.presentation.ui.widgets.CommonTopBar
 import com.vgb3.kstore.presentation.ui.widgets.DetailField
 import com.vgb3.kstore.presentation.ui.widgets.DetailFooter
@@ -134,10 +135,11 @@ private fun DetailHeader(
 
 @Composable
 fun VaultDetailScreen(
-    detailData: DetailDataUi,
+    state: VaultDetailsUiState,
+    vaultType: VaultRecordType,
     onBack: () -> Unit
 ) {
-    val style = styleFor(detailData.headerUi.recordType)
+    val style = styleFor(vaultType)
     Scaffold(
         topBar = {
             CommonTopBar(
@@ -158,19 +160,27 @@ fun VaultDetailScreen(
             )
         }
     ) { innerPadding ->
-            VaultContentDetail(
-                detailData = detailData,
-                style = style,
-                modifier = Modifier
-                    .padding(innerPadding)
-                    .consumeWindowInsets(innerPadding)
-                    .padding(
-                        top = 16.dp,
-                        start = 16.dp,
-                        end = 16.dp,
-                    )
-            )
+        when (state) {
+            is VaultDetailsUiState.Content -> {
+                VaultContentDetail(
+                    detailData = state.data,
+                    style = style,
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .consumeWindowInsets(innerPadding)
+                        .padding(
+                            top = 16.dp,
+                            start = 16.dp,
+                            end = 16.dp,
+                        )
+                )
+            }
+            VaultDetailsUiState.Loading -> Text("Loading")
+            VaultDetailsUiState.NotFound -> Text("Not found")
+            VaultDetailsUiState.Error -> Text("Error")
+        }
     }
+
 }
 
 @Composable
@@ -318,10 +328,23 @@ fun VaultContentDetail(
                                 }
                             }
                         }
+
+                        VaultField.SECURE_NOTE_TEXT -> {
+                            {
+                                IconButton(onClick = { copyField(label, value, true) }) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.copy),
+                                        contentDescription = stringResource(R.string.copy_secure_note_description),
+                                        tint = KStoreTheme.colors.placeholderText
+                                    )
+                                }
+                            }
+                        }
                         else -> null
                     }
                     DetailField(
-                        field = detailDataUi,
+                        label = label,
+                        vaultField = detailDataUi.vaultField,
                         actions = actions,
                         displayValue = displayValue
                     )
@@ -431,10 +454,11 @@ private fun DetailHeaderPreview() {
             updated = formatDateTime(now)
         )
     )
-
+    val uiState = VaultDetailsUiState.Content(detailDataBank)
     KStoreTheme {
         VaultDetailScreen(
-            detailData = detailDataBank,
+            state = uiState,
+            vaultType = uiState.data.headerUi.recordType,
             onBack = {}
         )
     }

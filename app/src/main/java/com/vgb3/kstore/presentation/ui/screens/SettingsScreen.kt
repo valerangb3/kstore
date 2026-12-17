@@ -17,11 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vgb3.kstore.R
 import com.vgb3.kstore.domain.model.settings.ThemeMode
-import com.vgb3.kstore.presentation.AppSettingsViewModel
 import com.vgb3.kstore.presentation.settings.SettingsViewModel
 import com.vgb3.kstore.presentation.ui.widgets.ScreenTitle
 import com.vgb3.kstore.presentation.ui.widgets.SettingsGroup
@@ -34,9 +32,8 @@ import com.vgb3.kstore.ui.theme.KStoreTheme
 fun SettingsScreen(
     modifier: Modifier = Modifier,
     settingsScreenViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
-    appSettingsViewModel: AppSettingsViewModel = viewModel(factory = AppSettingsViewModel.Factory)
+    appThemeState: ThemeMode
 ) {
-    val appThemeState by appSettingsViewModel.themeMode.collectAsStateWithLifecycle()
     SettingsContent(
         modifier = modifier,
         themeMode = appThemeState,

@@ -131,6 +131,7 @@
     <string name="copy_password_description">Копировать пароль</string>
     <string name="copy_card_number_description">Копировать номер карты</string>
     <string name="copy_cvv_description">Копировать код безопасности</string>
+    <string name="copy_secure_note_description">Копировать текст заметки</string>
 
     <string name="created">Создано</string>
     <string name="updated">Изменено</string>

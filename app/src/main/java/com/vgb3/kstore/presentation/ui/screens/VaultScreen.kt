@@ -36,11 +36,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vgb3.kstore.R
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import com.vgb3.kstore.domain.model.output.VaultRecordType
-import com.vgb3.kstore.presentation.VaultViewModel
 import com.vgb3.kstore.presentation.model.VaultResult
 import com.vgb3.kstore.presentation.ui.model.RecordFormType
 import com.vgb3.kstore.presentation.ui.model.RecordTypeUi
@@ -64,7 +62,7 @@ fun VaultContent(
     onDeleteRequest: (VaultItemSummary) -> Unit,
     modifier: Modifier = Modifier,
     onCreateClick: () -> Unit = {},
-    onNavigateToDetailsScreen: (vaultId: Long) -> Unit = {}
+    onNavigateToDetailsScreen: (vaultId: Long, vaultType: VaultRecordType) -> Unit
 ) {
     when (vaultScreenState) {
         is VaultResult.Idle -> {}
@@ -85,15 +83,16 @@ fun VaultContent(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VaultScreen(
+    vaultState: VaultResult,
+    recordTypes: List<RecordTypeUi>,
+    onDeleteRequest: (VaultItemSummary) -> Unit,
+    onNavigateToDetailsScreen: (vaultId: Long, vaultType: VaultRecordType) -> Unit,
     modifier: Modifier = Modifier,
-    vaultViewModel: VaultViewModel,
+    pendingDelete: VaultItemSummary? = null,
     onNavigateToCreate: (RecordFormType) -> Unit = {},
-    onNavigateToDetailsScreen: (vaultId: Long) -> Unit = {},
+    onConfirmDelete: () -> Unit = {},
+    onDismissDelete: () -> Unit = {}
 ) {
-    val recordTypes by vaultViewModel.recordTypes.collectAsStateWithLifecycle()
-    val vaultState by vaultViewModel.vaultState.collectAsStateWithLifecycle()
-    val pendingDelete by vaultViewModel.pendingDelete.collectAsStateWithLifecycle()
-
     var showBottomSheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
@@ -120,7 +119,7 @@ fun VaultScreen(
                 showBottomSheet = true
             },
             vaultScreenState = vaultState,
-            onDeleteRequest = vaultViewModel::onDeleteRequest,
+            onDeleteRequest = onDeleteRequest,
             onNavigateToDetailsScreen = onNavigateToDetailsScreen
         )
     }
@@ -139,8 +138,8 @@ fun VaultScreen(
     pendingDelete?.let { item ->
         DeleteVaultItemDialog(
             itemTitle = item.title,
-            onConfirm = vaultViewModel::onDeleteConfirm,
-            onDismiss = vaultViewModel::onDeleteDismiss,
+            onConfirm = onConfirmDelete,
+            onDismiss = onDismissDelete,
         )
     }
 
@@ -187,7 +186,7 @@ fun VaultData(
     modifier: Modifier = Modifier,
     onCreateClick: () -> Unit = {},
     onDeleteRequest: (VaultItemSummary) -> Unit = {},
-    onNavigateToDetailsScreen: (vaultId: Long) -> Unit = {}
+    onNavigateToDetailsScreen: (vaultId: Long, vaultType: VaultRecordType) -> Unit
 ) {
     if (vaultItems.isNotEmpty()) {
         val rowShape = RoundedCornerShape(24.dp)
@@ -213,7 +212,7 @@ fun VaultData(
                     state = rememberRevealState(directions = setOf(RevealDirection.EndToStart)),
                     backgroundCardEndColor = MaterialTheme.colorScheme.error,
                     onContentClick = {
-                        onNavigateToDetailsScreen(vaultItem.id)
+                        onNavigateToDetailsScreen(vaultItem.id, vaultItem.type)
                     },
                     onBackgroundEndClick = {
                         onDeleteRequest(vaultItem)
@@ -300,7 +299,8 @@ fun VaultScreenPreview() {
                         updatedAt = 2,
                         type = VaultRecordType.LOGIN
                     )
-                )
+                ),
+                onNavigateToDetailsScreen = { _, _ -> }
             )
         }
     }

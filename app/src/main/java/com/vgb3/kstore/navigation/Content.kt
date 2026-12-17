@@ -3,109 +3,72 @@ package com.vgb3.kstore.navigation
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import com.vgb3.kstore.domain.model.VaultField
-import com.vgb3.kstore.domain.model.VaultItem
-import com.vgb3.kstore.domain.model.output.VaultRecordType
+import com.vgb3.kstore.domain.model.settings.ThemeMode
+import com.vgb3.kstore.presentation.VaultDetailViewModel
 import com.vgb3.kstore.presentation.VaultFormViewModel
 import com.vgb3.kstore.presentation.VaultViewModel
-import com.vgb3.kstore.presentation.model.DetailDataUi
-import com.vgb3.kstore.presentation.model.DetailFieldUi
-import com.vgb3.kstore.presentation.model.DetailFieldsUi
-import com.vgb3.kstore.presentation.model.DetailFooterUi
-import com.vgb3.kstore.presentation.model.DetailHeaderUi
 import com.vgb3.kstore.presentation.ui.screens.CreateRecordScreen
 import com.vgb3.kstore.presentation.ui.screens.SettingsScreen
 import com.vgb3.kstore.presentation.ui.screens.VaultDetailScreen
 import com.vgb3.kstore.presentation.ui.screens.VaultScreen
-import com.vgb3.kstore.presentation.utils.formatDateTime
 
 @Composable
-fun entryProvider(
-    vaultViewModel: VaultViewModel,
-    vaultFormViewModel: VaultFormViewModel,
-    navigator: TopLevelBackStack
-): (NavKey) -> NavEntry<NavKey> = entryProvider {
+fun entryProvider(navigator: TopLevelBackStack, appThemeState: State<ThemeMode>): (NavKey) -> NavEntry<NavKey> = entryProvider {
     entry<AppRoute.VaultList> {
+        val vm = viewModel<VaultViewModel>(factory = VaultViewModel.Factory)
+        val recordTypes by vm.recordTypes.collectAsStateWithLifecycle()
+        val vaultState by vm.vaultState.collectAsStateWithLifecycle()
+        val pendingDelete by vm.pendingDelete.collectAsStateWithLifecycle()
         VaultScreen(
             modifier = Modifier.padding(
                 start = 24.dp,
                 end = 24.dp,
             ),
-            vaultViewModel,
+            recordTypes = recordTypes,
+            vaultState = vaultState,
+            pendingDelete = pendingDelete,
+            onDeleteRequest = vm::onDeleteRequest,
             onNavigateToCreate = { type -> navigator.add(AppRoute.VaultCreate(type)) },
-            onNavigateToDetailsScreen = { vaultId ->
-                navigator.add(AppRoute.VaultDetails(vaultId))
-            }
+            onNavigateToDetailsScreen = { vaultId, recordType ->
+                navigator.add(AppRoute.VaultDetails(vaultId, recordType))
+            },
+            onConfirmDelete = vm::onDeleteConfirm,
+            onDismissDelete = vm::onDeleteDismiss
         )
     }
     entry<AppRoute.VaultCreate> { key ->
+        val vm = viewModel<VaultFormViewModel>(factory = VaultFormViewModel.factory(key.type))
+        val formState by vm.uiState.collectAsStateWithLifecycle()
         CreateRecordScreen(
+            formState = formState,
             type = key.type,
-            vaultFormViewModel = vaultFormViewModel,
             onSave = {
-                vaultFormViewModel.createVault {
+                vm.createVault {
                     if (navigator.currentKey == key) {
                         navigator.removeLast()
                     }
                 }
             },
-            onClose = { navigator.removeLast() }
+            onClose = { navigator.removeLast() },
+            onInput = vm::onInput,
+            onSelect = vm::onCategorySelected,
         )
     }
     entry<AppRoute.VaultDetails> { vault ->
-        //vault.vaultId
-        //здесь нужно прокинуть при создании vm параметр vaultId
-        //Вот тут будет state экрана: loading, content, error у нас пока будет content, остальные экраны чуть позже
-
-        val now = System.currentTimeMillis()
-        val vaultItem = VaultItem.VaultLogin(
-            id = 0L,
-            title = "ya.ru",
-            url = "ya.ru",
-            login = "foo",
-            password = "bar",
-            createdAt = now,
-            updatedAt = now,
-            isFavorite = false,
-            categoryId = 1
-        )
-        val detailDataLogin = DetailDataUi(
-            headerUi = DetailHeaderUi(
-                title = vaultItem.title,
-                categoryKey = "FINANCE",
-                recordType = VaultRecordType.LOGIN,
-                isFavorite = vaultItem.isFavorite
-            ),
-            fieldsUi = DetailFieldsUi(
-                items = listOf(
-                    DetailFieldUi(
-                        value = vaultItem.url,
-                        vaultField = VaultField.LOGIN_VAULT_URL
-                    ),
-                    DetailFieldUi(
-                        value = vaultItem.login,
-                        vaultField = VaultField.LOGIN_VAULT_LOGIN
-                    ),
-                    DetailFieldUi(
-                        value = vaultItem.password,
-                        vaultField = VaultField.LOGIN_VAULT_PASSWORD
-                    )
-                )
-            ),
-            footerUi = DetailFooterUi(
-                created = formatDateTime(vaultItem.createdAt),
-                updated = vaultItem.updatedAt
-                    .takeIf { it != vaultItem.createdAt }
-                    ?.let(::formatDateTime)
-            )
-        )
+        val vm = viewModel<VaultDetailViewModel>(factory = VaultDetailViewModel.factory(vault.vaultId))
+        val state by vm.vaultDetailsUiState.collectAsStateWithLifecycle()
         VaultDetailScreen(
-            detailData = detailDataLogin,
+            state = state,
+            vaultType = vault.recordType,
             onBack = {
                 navigator.removeLast()
             }
@@ -118,6 +81,6 @@ fun entryProvider(
         Text("Security")
     }
     entry<AppRoute.VaultSettings> {
-        SettingsScreen()
+        SettingsScreen(appThemeState = appThemeState.value)
     }
 }

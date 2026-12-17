@@ -24,7 +24,8 @@ import com.vgb3.kstore.ui.theme.KStoreTheme
 
 @Composable
 fun DetailField(
-    field: DetailFieldUi,
+    vaultField: VaultField,
+    label: String,
     displayValue: String,
     modifier: Modifier = Modifier,
     actions: (@Composable RowScope.() -> Unit)? = null
@@ -39,7 +40,7 @@ fun DetailField(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = stringResource(field.vaultField.toLabelRes()),
+                text = label,
                 color = KStoreTheme.colors.labelText,
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
@@ -52,7 +53,7 @@ fun DetailField(
                 fontSize = 15.sp,
                 lineHeight = 20.sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = when (field.vaultField) {
+                maxLines = when (vaultField) {
                     VaultField.SECURE_NOTE_TEXT -> Int.MAX_VALUE
                     VaultField.BANK_CARD_NUMBER -> 2
                     else -> 1
@@ -88,15 +89,18 @@ fun DetailFieldPreview() {
             ) {
                 Column {
                     DetailField(
-                        field = detailField1,
+                        label = stringResource(detailField1.vaultField.toLabelRes()),
+                        vaultField = detailField1.vaultField,
                         displayValue = "https://github.com"
                     )
                     DetailField(
-                        field = detailField2,
+                        label = stringResource(detailField2.vaultField.toLabelRes()),
+                        vaultField = detailField2.vaultField,
                         displayValue = "alex@example.com"
                     )
                     DetailField(
-                        field = detailField3,
+                        label = stringResource(detailField3.vaultField.toLabelRes()),
+                        vaultField = detailField3.vaultField,
                         displayValue = "••••••••"
                     )
                 }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -16,20 +15,16 @@ import com.vgb3.kstore.navigation.Destinations
 import com.vgb3.kstore.navigation.entryProvider
 import com.vgb3.kstore.navigation.rememberTopLevelBackStack
 import com.vgb3.kstore.presentation.AppSettingsViewModel
-import com.vgb3.kstore.presentation.VaultFormViewModel
-import com.vgb3.kstore.presentation.VaultViewModel
 import com.vgb3.kstore.presentation.ui.widgets.AppBottomBar
 import com.vgb3.kstore.ui.theme.KStoreTheme
 
 @Composable
 fun App(
     modifier: Modifier = Modifier,
-    vaultViewModel: VaultViewModel,
-    vaultFormViewModel: VaultFormViewModel,
     appSettingsViewModel: AppSettingsViewModel = viewModel(factory = AppSettingsViewModel.Factory)
 ) {
-    val themeState by appSettingsViewModel.themeMode.collectAsStateWithLifecycle()
-    val darkTheme = when (themeState) {
+    val themeState = appSettingsViewModel.themeMode.collectAsStateWithLifecycle()
+    val darkTheme = when (themeState.value) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
@@ -42,9 +37,8 @@ fun App(
 
         val entries = topLevelBackStack.toEntries(
             entryProvider(
-                vaultViewModel = vaultViewModel,
                 navigator = topLevelBackStack,
-                vaultFormViewModel = vaultFormViewModel
+                appThemeState = themeState
             )
         )
 

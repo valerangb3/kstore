@@ -35,11 +35,12 @@ class VaultDetailViewModel(
         )
 
     companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                val vaultInteractor = (this[APPLICATION_KEY] as KStoreApplication).diContainer.provideVaultInteractor()
-                //todo - прокинуть id
-                VaultDetailViewModel(vaultInteractor, 1)
+        fun factory(vaultId: Long): ViewModelProvider.Factory {
+            return viewModelFactory {
+                initializer {
+                    val vaultInteractor = (this[APPLICATION_KEY] as KStoreApplication).diContainer.provideVaultInteractor()
+                    VaultDetailViewModel(vaultInteractor, vaultId)
+                }
             }
         }
     }

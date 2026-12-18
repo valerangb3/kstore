@@ -83,6 +83,7 @@
     <string name="add_new_note">Новая заметка</string>
 
     <string name="create_record_title">Создать запись</string>
+    <string name="to_record_list">К списку записей</string>
 
     <string name="empty_vault_title">Ваше хранилище пустое</string>
     <string name="empty_vault_description">Добавьте первую запись, чтобы нужные данные всегда были под рукой</string>
@@ -105,6 +106,12 @@
     <string name="error_note_text_required">Введите заметку</string>
     <string name="error_bank_card_number_required">Введите номер</string>
     <string name="error_bank_card_expiry_validate">Введите корректную дату</string>
+
+    <string name="error_record_not_found_title">Запись не найдена</string>
+    <string name="error_record_not_found_description">Возможно, эту запись уже удалили из хранилища.</string>
+
+    <string name="error_loading_record_title">Не удалось загрузить запись</string>
+    <string name="error_loading_record_description">Вернитесь в хранилище и попробуйте открыть запись ещё раз.</string>
 
     <string name="new_record">Новая запись</string>
     <string name="choose_what_to_save">Выберите, что сохранить</string>

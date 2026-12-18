@@ -3,12 +3,14 @@ package com.vgb3.kstore.presentation.ui.screens
 import android.content.ClipData
 import android.os.PersistableBundle
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,11 +55,14 @@ import com.vgb3.kstore.presentation.model.DetailFieldsUi
 import com.vgb3.kstore.presentation.model.DetailFooterUi
 import com.vgb3.kstore.presentation.model.DetailHeaderUi
 import com.vgb3.kstore.presentation.model.VaultDetailsUiState
+import com.vgb3.kstore.presentation.ui.widgets.Buttons.PrimaryButton
 import com.vgb3.kstore.presentation.ui.widgets.CommonTopBar
 import com.vgb3.kstore.presentation.ui.widgets.DetailField
 import com.vgb3.kstore.presentation.ui.widgets.DetailFooter
+import com.vgb3.kstore.presentation.ui.widgets.VaultEmptyState
 import com.vgb3.kstore.presentation.ui.widgets.Favorites
 import com.vgb3.kstore.presentation.ui.widgets.GroupContent
+import com.vgb3.kstore.presentation.ui.widgets.RecordErrorIcon
 import com.vgb3.kstore.presentation.ui.widgets.VaultItemAvatar
 import com.vgb3.kstore.presentation.ui.widgets.utils.RecordTypeStyle
 import com.vgb3.kstore.presentation.ui.widgets.utils.styleFor
@@ -131,7 +137,57 @@ private fun DetailHeader(
     }
 }
 
-
+@Composable
+private fun VaultDetailErrorContent(
+    title: String,
+    description: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    mainIcon: @Composable () -> Unit,
+) {
+    VaultEmptyState(
+        modifier = modifier,
+        action = {
+            PrimaryButton(
+                onClick = onBack,
+                modifier = Modifier.fillMaxWidth(),
+                content = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(14.dp),
+                            contentDescription = null,
+                            painter = painterResource(R.drawable.bulleted_list_icon)
+                        )
+                        Text(
+                            text = stringResource(R.string.to_record_list) ,
+                            fontSize = 16.sp,
+                        )
+                    }
+                }
+            )
+        },
+        title = title,
+        description = description,
+        topEndIcon = {
+            Icon(
+                painter = painterResource(R.drawable.card_lock_icon),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        bottomStartIcon = {
+            Icon(
+                painter = painterResource(R.drawable.key_icon),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        mainIcon = mainIcon,
+    )
+}
 
 @Composable
 fun VaultDetailScreen(
@@ -160,27 +216,47 @@ fun VaultDetailScreen(
             )
         }
     ) { innerPadding ->
-        when (state) {
-            is VaultDetailsUiState.Content -> {
-                VaultContentDetail(
-                    detailData = state.data,
-                    style = style,
-                    modifier = Modifier
-                        .padding(innerPadding)
-                        .consumeWindowInsets(innerPadding)
-                        .padding(
+        Box(modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+            .consumeWindowInsets(innerPadding)
+        ) {
+            when (state) {
+                is VaultDetailsUiState.Content -> {
+                    VaultContentDetail(
+                        modifier = Modifier.padding(
                             top = 16.dp,
                             start = 16.dp,
                             end = 16.dp,
+                        ),
+                        detailData = state.data,
+                        style = style,
+                    )
+                }
+                VaultDetailsUiState.Loading -> CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
+                VaultDetailsUiState.NotFound -> VaultDetailErrorContent(
+                    onBack = onBack,
+                    title = stringResource(R.string.error_record_not_found_title),
+                    description = stringResource(R.string.error_record_not_found_description),
+                    mainIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.folder_not_found),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
                         )
+                    }
+                )
+                VaultDetailsUiState.Error -> VaultDetailErrorContent(
+                    onBack = onBack,
+                    title = stringResource(R.string.error_loading_record_title),
+                    description = stringResource(R.string.error_loading_record_description),
+                    mainIcon = { RecordErrorIcon() }
                 )
             }
-            VaultDetailsUiState.Loading -> Text("Loading")
-            VaultDetailsUiState.NotFound -> Text("Not found")
-            VaultDetailsUiState.Error -> Text("Error")
         }
     }
-
 }
 
 @Composable
@@ -328,7 +404,6 @@ fun VaultContentDetail(
                                 }
                             }
                         }
-
                         VaultField.SECURE_NOTE_TEXT -> {
                             {
                                 IconButton(onClick = { copyField(label, value, true) }) {

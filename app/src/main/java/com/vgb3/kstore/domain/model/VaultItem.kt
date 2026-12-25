@@ -1,6 +1,4 @@
-package com.vgb3.kstore.domain.model.output
-
-import com.vgb3.kstore.domain.model.input.CardExpiry
+package com.vgb3.kstore.domain.model
 
 sealed interface VaultItem {
     val id: Long

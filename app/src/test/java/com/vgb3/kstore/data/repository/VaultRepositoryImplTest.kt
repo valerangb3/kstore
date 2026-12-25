@@ -5,7 +5,9 @@ import com.vgb3.kstore.data.datasource.local.db.entities.VaultEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultLoginEntity
 import com.vgb3.kstore.data.model.VaultItemType
 import com.vgb3.kstore.data.model.output.VaultSummaryRowData
-import com.vgb3.kstore.domain.model.output.VaultItem
+import com.vgb3.kstore.data.utils.map.bankCardDetailsEntity
+import com.vgb3.kstore.data.utils.map.toVaultItemDetails
+import com.vgb3.kstore.domain.model.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import com.vgb3.kstore.domain.model.output.VaultRecordType
 import io.mockk.coEvery
@@ -14,6 +16,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert
@@ -137,5 +140,44 @@ class VaultRepositoryImplTest {
         val result = repository.getVaultSummaryItems().first()
 
         Assert.assertEquals(expected, result)
+    }
+
+    @Test
+    fun `should emit null when vault item does not exist`() = runTest(context = testDispatcher) {
+        val vaultId = 1L
+        every { vaultDao.observeVaultDetails(vaultId) } returns flowOf(null)
+
+        val actual = repository.observeVaultItem(vaultId).first()
+
+        Assert.assertNull(actual)
+    }
+
+    @Test
+    fun `should emit vault item details when vault item exists`() = runTest(context = testDispatcher) {
+        val entity = bankCardDetailsEntity()
+        val vaultId = entity.vaultItem.id
+
+        every { vaultDao.observeVaultDetails(vaultId) } returns flowOf(entity)
+
+        val expected = entity.toVaultItemDetails()
+        val actual = repository.observeVaultItem(vaultId).first()
+
+        Assert.assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `should emit updated vault item details and null after deletion`() = runTest(context = testDispatcher) {
+        val entity = bankCardDetailsEntity()
+        val vaultId = entity.vaultItem.id
+        val updatedEntity = entity.copy(
+            vaultItem = entity.vaultItem.copy(title = "New title")
+        )
+
+        every { vaultDao.observeVaultDetails(vaultId) } returns flowOf(entity, updatedEntity, null)
+
+        val expected = listOf(entity.toVaultItemDetails(), updatedEntity.toVaultItemDetails(), null)
+        val actual = repository.observeVaultItem(vaultId).toList()
+
+        Assert.assertEquals(expected, actual)
     }
 }

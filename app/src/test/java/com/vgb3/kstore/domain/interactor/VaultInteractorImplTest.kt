@@ -4,7 +4,7 @@ import com.vgb3.kstore.domain.model.CreateVaultResult
 import com.vgb3.kstore.domain.model.FieldErrorCode
 import com.vgb3.kstore.domain.model.VaultField
 import com.vgb3.kstore.domain.model.input.CreateVaultItem
-import com.vgb3.kstore.domain.model.output.VaultItem
+import com.vgb3.kstore.domain.model.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import com.vgb3.kstore.domain.model.output.VaultRecordType
 import com.vgb3.kstore.domain.repository.VaultRepository

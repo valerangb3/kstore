@@ -1,6 +1,5 @@
 package com.vgb3.kstore.presentation.ui.widgets
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,60 +24,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.vgb3.kstore.R
 import com.vgb3.kstore.presentation.ui.model.RecordTypeUi
-import com.vgb3.kstore.ui.theme.KStoreIcons
+import com.vgb3.kstore.presentation.ui.widgets.utils.RecordTypeStyle
+import com.vgb3.kstore.presentation.ui.widgets.utils.styleFor
 import com.vgb3.kstore.ui.theme.KStoreTheme
-
-data class RecordTypeStyle(
-    @StringRes val title: Int,
-    @StringRes val subtitle: Int,
-    val icon: ImageVector,
-    val tint: Color,
-    val container: Color
-)
-
-@Composable
-fun styleFor(key: String): RecordTypeStyle {
-    val c = KStoreTheme.colors
-    val cs = MaterialTheme.colorScheme
-    return when (key) {
-        "login" -> RecordTypeStyle(
-            R.string.type_login,
-            R.string.type_login_sub,
-            KStoreIcons.Login,
-            c.login.tint,
-            c.login.container
-        )
-        "bank_card" -> RecordTypeStyle(
-            R.string.type_card,
-            R.string.type_card_sub,
-            KStoreIcons.BankCard,
-            c.bankCard.tint,
-            c.bankCard.container
-        )
-        "secure_note" -> RecordTypeStyle(
-            R.string.type_note,
-            R.string.type_note_sub,
-            KStoreIcons.SecureNote,
-            c.secureNote.tint,
-            c.secureNote.container
-        )
-        else -> RecordTypeStyle(
-            R.string.type_unknown,
-            R.string.type_unknown_sub,
-            KStoreIcons.UnknownNote,
-            cs.onSurfaceVariant,
-            cs.surfaceVariant
-        )
-    }
-}
 
 @Composable
 private fun RecordTypeContent(
@@ -136,7 +89,7 @@ fun RecordTypeButton(
     Surface(
         interactionSource = interaction,
         modifier = modifier.fillMaxWidth(),
-        onClick = { onClick.invoke(recordType) },
+        onClick = { onClick(recordType) },
         shape = RoundedCornerShape(16.dp),
         color = if (pressed) cs.primaryContainer.copy(alpha = .5f) else cs.surface,
         border = BorderStroke(1.dp, if (pressed) cs.primary else cs.outline)

@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">KStore</string>
+    <string name="app_back">Назад</string>
     <string name="save_password">Сохранить пароль</string>
     <string name="save">Сохранить</string>
     <string name="password">Пароль</string>
@@ -23,6 +24,7 @@
     <string name="no_selected">Не выбрано</string>
     <string name="login_email">Логин / Email</string>
     <string name="url_title">URL</string>
+    <string name="field_url_title">Сайт</string>
     <string name="cancel">Отменить</string>
     <string name="nav_item_title_home">Главная</string>
     <string name="nav_item_title_vault">Хранилище</string>
@@ -81,6 +83,7 @@
     <string name="add_new_note">Новая заметка</string>
 
     <string name="create_record_title">Создать запись</string>
+    <string name="to_record_list">К списку записей</string>
 
     <string name="empty_vault_title">Ваше хранилище пустое</string>
     <string name="empty_vault_description">Добавьте первую запись, чтобы нужные данные всегда были под рукой</string>
@@ -90,6 +93,9 @@
 
     <string name="show_cvv">Показать CVV</string>
     <string name="hide_cvv">Скрыть CVV</string>
+
+    <string name="show_bank_card_number">Показать номер карты</string>
+    <string name="hide_bank_card_number">Скрыть номер карты</string>
 
     <string name="bank_card_name_placeholder">Имя фамилия</string>
     <string name="bank_card_month_placeholder">мм</string>
@@ -101,7 +107,39 @@
     <string name="error_bank_card_number_required">Введите номер</string>
     <string name="error_bank_card_expiry_validate">Введите корректную дату</string>
 
+    <string name="error_record_not_found_title">Запись не найдена</string>
+    <string name="error_record_not_found_description">Возможно, эту запись уже удалили из хранилища.</string>
+
+    <string name="error_loading_record_title">Не удалось загрузить запись</string>
+    <string name="error_loading_record_description">Вернитесь в хранилище и попробуйте открыть запись ещё раз.</string>
+
     <string name="new_record">Новая запись</string>
     <string name="choose_what_to_save">Выберите, что сохранить</string>
     <string name="vault_item_untitled">Без названия</string>
+
+    <string name="add_to_favourites">Добавить в избранное</string>
+    <string name="delete_from_favourites">Удалить из избранного</string>
+
+    <string name="field_site_app">Сайт / приложение</string>
+    <string name="field_login_email">Логин / Email</string>
+    <string name="field_password">Пароль</string>
+
+    <string name="field_card_holder">Держатель карты</string>
+    <string name="field_card_number">Номер карты</string>
+    <string name="field_card_expiry">Срок действия</string>
+    <string name="field_cvv">Код безопасности</string>
+    <string name="field_bank_title">Название карты</string>
+
+    <string name="field_note_text">Текст заметки</string>
+    <string name="field_note_title">Название заметки</string>
+    <string name="field_category">Категория</string>
+
+    <string name="copy_login_description">Копировать логин</string>
+    <string name="copy_password_description">Копировать пароль</string>
+    <string name="copy_card_number_description">Копировать номер карты</string>
+    <string name="copy_cvv_description">Копировать код безопасности</string>
+    <string name="copy_secure_note_description">Копировать текст заметки</string>
+
+    <string name="created">Создано</string>
+    <string name="updated">Изменено</string>
 </resources>

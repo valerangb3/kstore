@@ -64,7 +64,7 @@ import com.vgb3.kstore.presentation.ui.widgets.InputField
 import com.vgb3.kstore.presentation.ui.widgets.RecordFormTopBar
 import com.vgb3.kstore.presentation.ui.widgets.RecordTypePlate
 import com.vgb3.kstore.presentation.ui.widgets.bottomBorder
-import com.vgb3.kstore.presentation.ui.widgets.styleFor
+import com.vgb3.kstore.presentation.ui.widgets.utils.styleFor
 import com.vgb3.kstore.ui.theme.KStoreTheme
 import kotlin.String
 

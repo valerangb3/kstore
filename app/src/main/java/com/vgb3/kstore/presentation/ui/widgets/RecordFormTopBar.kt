@@ -50,6 +50,7 @@ fun RecordFormTopBar(
     onBack: () -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
+    canClose: Boolean = true,
 ) {
 
     Row(
@@ -61,6 +62,7 @@ fun RecordFormTopBar(
     ) {
         IconButton(
             modifier = Modifier.size(40.dp),
+            enabled = canClose,
             onClick = onBack
         ) {
             Icon(

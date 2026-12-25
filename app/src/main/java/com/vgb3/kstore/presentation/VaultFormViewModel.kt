@@ -1,6 +1,7 @@
 package com.vgb3.kstore.presentation
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -11,7 +12,7 @@ import com.vgb3.kstore.domain.model.CreateVaultResult
 import com.vgb3.kstore.domain.model.FieldErrorCode
 import com.vgb3.kstore.domain.model.input.CreateVaultItem
 import com.vgb3.kstore.domain.usecase.GetCategoriesUseCase
-import com.vgb3.kstore.presentation.map.toUi
+import com.vgb3.kstore.presentation.utils.map.toUi
 import com.vgb3.kstore.presentation.model.RecordForm
 import com.vgb3.kstore.presentation.model.RecordFormUiState
 import com.vgb3.kstore.presentation.model.VaultFormInputs
@@ -28,11 +29,15 @@ import kotlinx.coroutines.launch
 
 class VaultFormViewModel(
     private val vaultInteractor: VaultInteractor,
+    recordType: RecordFormType,
     getCategories: GetCategoriesUseCase
 ) : ViewModel() {
-
     private val formState = MutableStateFlow<RecordForm?>(null)
     private val isSaving = MutableStateFlow(false)
+
+    init {
+        start(recordType)
+    }
 
     val uiState = combine(
         formState,
@@ -61,7 +66,7 @@ class VaultFormViewModel(
         initialValue = VaultFormUiState()
     )
 
-    fun start(formType: RecordFormType) {
+    private fun start(formType: RecordFormType) {
         when (formType) {
             RecordFormType.LOGIN -> formState.value = RecordForm.Login()
             RecordFormType.BANK_CARD -> formState.value = RecordForm.BankCard()
@@ -319,13 +324,15 @@ class VaultFormViewModel(
     }
 
     companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                val vaultInteractor =
-                    (this[APPLICATION_KEY] as KStoreApplication).diContainer.provideVaultInteractor()
-                val getCategories =
-                    (this[APPLICATION_KEY] as KStoreApplication).diContainer.provideGetCategoriesUseCase()
-                VaultFormViewModel(vaultInteractor, getCategories)
+        fun factory(recordType: RecordFormType): ViewModelProvider.Factory {
+            return viewModelFactory {
+                initializer {
+                    val vaultInteractor =
+                        (this[APPLICATION_KEY] as KStoreApplication).diContainer.provideVaultInteractor()
+                    val getCategories =
+                        (this[APPLICATION_KEY] as KStoreApplication).diContainer.provideGetCategoriesUseCase()
+                    VaultFormViewModel(vaultInteractor, recordType, getCategories)
+                }
             }
         }
     }

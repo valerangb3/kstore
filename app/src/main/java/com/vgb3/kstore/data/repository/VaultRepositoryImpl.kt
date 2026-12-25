@@ -6,13 +6,15 @@ import com.vgb3.kstore.data.model.VaultItemType
 import com.vgb3.kstore.data.utils.map.toVaultBankCardData
 import com.vgb3.kstore.data.utils.map.toVaultBankCardEntity
 import com.vgb3.kstore.data.utils.map.toVaultEntity
+import com.vgb3.kstore.data.utils.map.toVaultItemDetails
 import com.vgb3.kstore.data.utils.map.toVaultItemSummary
 import com.vgb3.kstore.data.utils.map.toVaultLoginData
 import com.vgb3.kstore.data.utils.map.toVaultLoginEntity
 import com.vgb3.kstore.data.utils.map.toVaultSecureNoteData
 import com.vgb3.kstore.data.utils.map.toVaultSecureNoteEntity
 import com.vgb3.kstore.data.utils.map.toVaultSummaryData
-import com.vgb3.kstore.domain.model.output.VaultItem
+import com.vgb3.kstore.domain.model.VaultItem
+import com.vgb3.kstore.domain.model.output.VaultItemDetails
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import com.vgb3.kstore.domain.repository.VaultRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -83,5 +85,12 @@ class VaultRepositoryImpl(
 
     override suspend fun deleteVaultItem(id: Long) {
         vaultDao.deleteVaultItem(id)
+    }
+
+    override fun observeVaultItem(id: Long): Flow<VaultItemDetails?> {
+        return vaultDao
+            .observeVaultDetails(id)
+            .map { it?.toVaultItemDetails() }
+            .flowOn(coroutineDispatcher)
     }
 }

@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -46,7 +45,7 @@ import com.vgb3.kstore.presentation.ui.widgets.InputField
 import com.vgb3.kstore.presentation.ui.widgets.RecordFormTopBar
 import com.vgb3.kstore.presentation.ui.widgets.RecordTypePlate
 import com.vgb3.kstore.presentation.ui.widgets.bottomBorder
-import com.vgb3.kstore.presentation.ui.widgets.styleFor
+import com.vgb3.kstore.presentation.ui.widgets.utils.styleFor
 import com.vgb3.kstore.ui.theme.KStoreTheme
 import kotlin.String
 
@@ -62,9 +61,7 @@ fun LoginForm(
     Form(
         modifier = modifier,
         formContent = { onInput, onSelect ->
-            RecordTypePlate(
-                style = styleFor("login")
-            )
+            RecordTypePlate(style = styleFor("login"))
             GroupContent {
                 Column(
                     modifier = Modifier.fillMaxWidth(),

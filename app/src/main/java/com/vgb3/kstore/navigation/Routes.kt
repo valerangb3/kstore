@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
 import com.vgb3.kstore.R
+import com.vgb3.kstore.domain.model.output.VaultRecordType
 import com.vgb3.kstore.presentation.ui.model.RecordFormType
 import kotlinx.serialization.Serializable
 
@@ -53,6 +54,8 @@ enum class Destinations(
 sealed interface AppRoute : NavKey {
     @Serializable
     data class VaultCreate(val type: RecordFormType): AppRoute
+    @Serializable
+    data class VaultDetails(val vaultId: Long, val recordType: VaultRecordType): AppRoute
     @Serializable
     data object VaultList: AppRoute
     //data object Vault: AppRoute

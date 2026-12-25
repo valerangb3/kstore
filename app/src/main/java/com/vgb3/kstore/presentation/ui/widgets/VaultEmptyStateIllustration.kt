@@ -28,11 +28,11 @@ import com.vgb3.kstore.R
 import com.vgb3.kstore.ui.theme.KStoreTheme
 
 @Composable
-fun EmptyVaultData(
+fun VaultEmptyStateIllustration(
+    mainIcon: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    mainIcon: @Composable () -> Unit = {},
-    borderTopEndCircleContent: (@Composable () -> Unit)? = null,
-    borderBottomStartContent: (@Composable () -> Unit)? = null,
+    topEndIcon: (@Composable () -> Unit)? = null,
+    bottomStartIcon: (@Composable () -> Unit)? = null,
     showInnerBorder: Boolean = true,
 ) {
     val commonSize = 280.dp
@@ -105,7 +105,7 @@ fun EmptyVaultData(
             ) {
                 mainIcon()
             }
-            borderTopEndCircleContent?.let { showContent ->
+            topEndIcon?.let { showContent ->
                 val shape = CircleShape
                 Box(
                     modifier = Modifier
@@ -147,7 +147,7 @@ fun EmptyVaultData(
                     showContent()
                 }
             }
-            borderBottomStartContent?.let { showContent ->
+            bottomStartIcon?.let { showContent ->
                 val shape = RoundedCornerShape(16.dp)
                 Box(
                     modifier = Modifier
@@ -196,9 +196,9 @@ fun EmptyVaultData(
 
 @Preview(showSystemUi = true, showBackground = true)
 @Composable
-fun EmptyVaultDataPreview() {
+fun VaultEmptyStateIllustrationPreview() {
     KStoreTheme {
-        EmptyVaultData(
+        VaultEmptyStateIllustration(
             mainIcon = {
                 Icon(
                     painter = painterResource(R.drawable.account_secure),
@@ -206,14 +206,14 @@ fun EmptyVaultDataPreview() {
                     tint = MaterialTheme.colorScheme.primary
                 )
             },
-            borderTopEndCircleContent = {
+            topEndIcon = {
                 Icon(
                     painter = painterResource(R.drawable.success_check_mark),
                     contentDescription = null,
                     tint = KStoreTheme.colors.success
                 )
             },
-            borderBottomStartContent = {
+            bottomStartIcon = {
                 Icon(
                     painter = painterResource(R.drawable.key_icon),
                     contentDescription = null,

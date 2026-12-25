@@ -1,4 +1,4 @@
-package com.vgb3.kstore.data.model.input
+package com.vgb3.kstore.data.model
 
 sealed interface VaultData {
     val id: Long

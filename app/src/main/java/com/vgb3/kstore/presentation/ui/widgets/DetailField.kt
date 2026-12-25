@@ -24,7 +24,6 @@ import com.vgb3.kstore.ui.theme.KStoreTheme
 
 @Composable
 fun DetailField(
-    vaultField: VaultField,
     label: String,
     displayValue: String,
     modifier: Modifier = Modifier,
@@ -52,13 +51,7 @@ fun DetailField(
                 text = displayValue,
                 fontSize = 15.sp,
                 lineHeight = 20.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = when (vaultField) {
-                    VaultField.SECURE_NOTE_TEXT -> Int.MAX_VALUE
-                    VaultField.BANK_CARD_NUMBER -> 2
-                    else -> 1
-                },
-                overflow = TextOverflow.Ellipsis
+                fontWeight = FontWeight.SemiBold
             )
         }
         actions?.let { actionsContent ->
@@ -90,17 +83,14 @@ fun DetailFieldPreview() {
                 Column {
                     DetailField(
                         label = stringResource(detailField1.vaultField.toLabelRes()),
-                        vaultField = detailField1.vaultField,
                         displayValue = "https://github.com"
                     )
                     DetailField(
                         label = stringResource(detailField2.vaultField.toLabelRes()),
-                        vaultField = detailField2.vaultField,
                         displayValue = "alex@example.com"
                     )
                     DetailField(
                         label = stringResource(detailField3.vaultField.toLabelRes()),
-                        vaultField = detailField3.vaultField,
                         displayValue = "••••••••"
                     )
                 }

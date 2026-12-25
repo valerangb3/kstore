@@ -419,7 +419,6 @@ fun VaultContentDetail(
                     }
                     DetailField(
                         label = label,
-                        vaultField = detailDataUi.vaultField,
                         actions = actions,
                         displayValue = displayValue
                     )

@@ -1,7 +1,9 @@
 package com.vgb3.kstore.data.repository
 
+import androidx.sqlite.SQLiteException
 import com.vgb3.kstore.data.datasource.local.db.dao.VaultDao
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultEntity
+import com.vgb3.kstore.data.datasource.local.db.exception.MissingVaultChildException
 import com.vgb3.kstore.data.model.VaultItemType
 import com.vgb3.kstore.data.utils.map.toVaultBankCardData
 import com.vgb3.kstore.data.utils.map.toVaultBankCardEntity
@@ -19,7 +21,6 @@ import com.vgb3.kstore.domain.model.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultItemDetails
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import com.vgb3.kstore.domain.repository.VaultRepository
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -79,7 +80,7 @@ class VaultRepositoryImpl(
             .flowOn(coroutineDispatcher)
     }
 
-    override suspend fun createVaultItem(vaultItem: VaultItem): CreateVaultResult {
+    override suspend fun createVaultItem(vaultItem: VaultItem): CreateVaultResult.Save {
         val type = when (vaultItem) {
             is VaultItem.VaultLogin -> VaultItemType.LOGIN
             is VaultItem.VaultBankCard -> VaultItemType.BANK_CARD
@@ -95,11 +96,9 @@ class VaultRepositoryImpl(
                 is VaultItem.VaultBankCard -> createBankCardItem(vaultEntity, vaultItem)
                 is VaultItem.VaultSecureNote -> createSecureNoteItem(vaultEntity, vaultItem)
             }
-            CreateVaultResult.Saved(vaultId)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            CreateVaultResult.SavedFailed
+            CreateVaultResult.Success(vaultId)
+        } catch (_: SQLiteException) {
+            CreateVaultResult.Failure
         }
     }
 
@@ -124,9 +123,9 @@ class VaultRepositoryImpl(
             val result = vaultDao.updateVault(vaultData)
             if (result) UpdateVaultResult.UPDATED
             else UpdateVaultResult.NOT_FOUND
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
+        } catch (_: SQLiteException) {
+            UpdateVaultResult.UPDATE_FAILED
+        } catch (_: MissingVaultChildException) {
             UpdateVaultResult.UPDATE_FAILED
         }
     }

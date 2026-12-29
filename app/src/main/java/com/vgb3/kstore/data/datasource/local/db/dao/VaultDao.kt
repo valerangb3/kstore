@@ -13,6 +13,7 @@ import com.vgb3.kstore.data.datasource.local.db.entities.VaultLoginEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultItemDetailsEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultSecureNoteEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultUpdateEntity
+import com.vgb3.kstore.data.datasource.local.db.exception.MissingVaultChildException
 import com.vgb3.kstore.data.model.VaultData
 import com.vgb3.kstore.data.model.output.VaultSummaryRowData
 import com.vgb3.kstore.data.utils.map.toVaultBankCardEntity
@@ -130,9 +131,7 @@ interface VaultDao {
             is VaultData.VaultSecureNote -> updateSecureNoteEntity(vaultData.toVaultSecureNoteEntity())
             is VaultData.VaultBankCard -> updateBankCardEntity(vaultData.toVaultBankCardEntity())
         }
-        check(childUpdateResult == 1) {
-            "Missing child record for vault item ${vaultData.id}"
-        }
+        if (childUpdateResult == 0) throw MissingVaultChildException(vaultData.id)
         return true
     }
 }

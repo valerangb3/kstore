@@ -3,11 +3,13 @@ package com.vgb3.kstore.data.repository
 import com.vgb3.kstore.data.datasource.local.db.dao.VaultDao
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultLoginEntity
+import com.vgb3.kstore.data.model.VaultData
 import com.vgb3.kstore.data.model.VaultItemType
 import com.vgb3.kstore.data.model.output.VaultSummaryRowData
 import com.vgb3.kstore.data.utils.map.bankCardDetailsEntity
 import com.vgb3.kstore.data.utils.map.toVaultItemDetails
 import com.vgb3.kstore.domain.model.CreateVaultResult
+import com.vgb3.kstore.domain.model.UpdateVaultResult
 import com.vgb3.kstore.domain.model.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import com.vgb3.kstore.domain.model.output.VaultRecordType
@@ -74,7 +76,7 @@ class VaultRepositoryImplTest {
         } returns 1L
 
         val result = repository.createVaultItem(vaultItem)
-        Assert.assertEquals(CreateVaultResult.Saved(1L), result)
+        Assert.assertEquals(CreateVaultResult.Success(1L), result)
 
         coVerify(exactly = 1) {
             vaultDao.insertVaultLoginItem(expectedVaultEntity, expectedVaultLoginEntity)
@@ -180,5 +182,44 @@ class VaultRepositoryImplTest {
         val actual = repository.observeVaultItem(vaultId).toList()
 
         Assert.assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `should map login and return updated when vault item exists`() = runTest(context = testDispatcher) {
+        val createdAt = 1000L
+        val updatedAt = createdAt + 1000L
+
+        val vaultItem = VaultItem.VaultLogin(
+            id = 42L,
+            title = "Yandex",
+            url = "https://ya.ru",
+            login = "foo",
+            password = "bar",
+            createdAt = createdAt,
+            updatedAt = updatedAt,
+            isFavorite = true,
+            categoryId = 1
+        )
+        val vaultData = VaultData.VaultLogin(
+            id = 42L,
+            title = "Yandex",
+            url = "https://ya.ru",
+            login = "foo",
+            password = "bar",
+            createdAt = createdAt,
+            updatedAt = updatedAt,
+            isFavorite = true,
+            categoryId = 1
+        )
+        val expected = UpdateVaultResult.UPDATED
+
+        coEvery { vaultDao.updateVault(vaultData) } returns true
+
+        val actual = repository.updateVaultItem(vaultItem)
+
+        Assert.assertEquals(expected, actual)
+
+        coVerify(exactly = 1) { vaultDao.updateVault(vaultData) }
+        coVerify(exactly = 0) { vaultDao.insertVaultLoginItem(any(), any()) }
     }
 }

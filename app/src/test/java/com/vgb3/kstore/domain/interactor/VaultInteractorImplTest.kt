@@ -44,11 +44,11 @@ class VaultInteractorImplTest {
             categoryId = 1
         )
 
-        coEvery { repository.createVaultItem(any()) } returns CreateVaultResult.Saved(1L)
+        coEvery { repository.createVaultItem(any()) } returns CreateVaultResult.Success(1L)
 
         val result = interactor.createVaultItem(createVaultItem)
 
-        Assert.assertEquals(CreateVaultResult.Saved(1L), result)
+        Assert.assertEquals(CreateVaultResult.Success(1L), result)
 
         coVerify(exactly = 1) {
             repository.createVaultItem(match {
@@ -193,8 +193,8 @@ class VaultInteractorImplTest {
             cardExpiry = "",
             categoryId = 1
         )
-        val expected = CreateVaultResult.Saved(1L)
-        coEvery { repository.createVaultItem(any()) } returns CreateVaultResult.Saved(1L)
+        val expected = CreateVaultResult.Success(1L)
+        coEvery { repository.createVaultItem(any()) } returns CreateVaultResult.Success(1L)
         val actual = interactor.createVaultItem(createVaultItem)
         Assert.assertEquals(expected, actual)
         coVerify(exactly = 1) {
@@ -214,8 +214,8 @@ class VaultInteractorImplTest {
             cardExpiry = "0312",
             categoryId = 1
         )
-        val expected = CreateVaultResult.Saved(1L)
-        coEvery { repository.createVaultItem(any()) } returns CreateVaultResult.Saved(1L)
+        val expected = CreateVaultResult.Success(1L)
+        coEvery { repository.createVaultItem(any()) } returns CreateVaultResult.Success(1L)
         val actual = interactor.createVaultItem(createVaultItem)
         Assert.assertEquals(expected, actual)
         coVerify(exactly = 1) {

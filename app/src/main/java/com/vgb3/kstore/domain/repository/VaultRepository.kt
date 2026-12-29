@@ -13,7 +13,7 @@ interface VaultRepository {
 
     fun getVaultSummaryItems(): Flow<List<VaultItemSummary>>
 
-    suspend fun createVaultItem(vaultItem: VaultItem): CreateVaultResult
+    suspend fun createVaultItem(vaultItem: VaultItem): CreateVaultResult.Save
 
     suspend fun deleteVaultItem(id: Long)
 

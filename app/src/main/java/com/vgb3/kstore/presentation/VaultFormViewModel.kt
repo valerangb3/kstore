@@ -261,14 +261,16 @@ class VaultFormViewModel(
                     }
                 }
                 when (result) {
-                    is CreateVaultResult.Saved -> {
+                    is CreateVaultResult.Success -> {
                         //тут пока не понятно что делать со state в случае успеха
                         val previous = formState.getAndUpdate { current ->
                             if (current === submittedForm) null else current
                         }
                         if (previous === submittedForm) onSaved()
                     }
-
+                    CreateVaultResult.Failure -> {
+                        //по идее этот тип будет отобржать какой-то тост на ui пользователя
+                    }
                     is CreateVaultResult.InvalidFields -> {
                         formState.update { current ->
                             if (current != submittedForm) return@update current
@@ -310,10 +312,6 @@ class VaultFormViewModel(
                             }
 
                         }
-                    }
-
-                    is CreateVaultResult.SavedFailed -> {
-                        //по идее этот тип будет отобржать какой-то тост на ui пользователя
                     }
                 }
             } finally {

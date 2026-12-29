@@ -34,6 +34,13 @@ data class VaultEntity(
     val type: VaultItemType
 )
 
+data class VaultUpdateEntity(
+    val id: Long,
+    val title: String,
+    val updatedAt: Long,
+    val categoryId: Long?
+)
+
 @Entity(
     tableName = "vault_login_table",
     foreignKeys = [

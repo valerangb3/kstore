@@ -44,7 +44,7 @@ class VaultInteractorImplTest {
             categoryId = 1
         )
 
-        coEvery { repository.createVaultItem(any()) } returns 1L
+        coEvery { repository.createVaultItem(any()) } returns CreateVaultResult.Saved(1L)
 
         val result = interactor.createVaultItem(createVaultItem)
 
@@ -194,7 +194,7 @@ class VaultInteractorImplTest {
             categoryId = 1
         )
         val expected = CreateVaultResult.Saved(1L)
-        coEvery { repository.createVaultItem(any()) } returns 1L
+        coEvery { repository.createVaultItem(any()) } returns CreateVaultResult.Saved(1L)
         val actual = interactor.createVaultItem(createVaultItem)
         Assert.assertEquals(expected, actual)
         coVerify(exactly = 1) {
@@ -215,7 +215,7 @@ class VaultInteractorImplTest {
             categoryId = 1
         )
         val expected = CreateVaultResult.Saved(1L)
-        coEvery { repository.createVaultItem(any()) } returns 1L
+        coEvery { repository.createVaultItem(any()) } returns CreateVaultResult.Saved(1L)
         val actual = interactor.createVaultItem(createVaultItem)
         Assert.assertEquals(expected, actual)
         coVerify(exactly = 1) {

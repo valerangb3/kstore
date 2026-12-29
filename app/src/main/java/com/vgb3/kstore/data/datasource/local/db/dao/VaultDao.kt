@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Update
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultBankCardEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultRecordTypeEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultCategoryEntity
@@ -11,7 +12,13 @@ import com.vgb3.kstore.data.datasource.local.db.entities.VaultEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultLoginEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultItemDetailsEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultSecureNoteEntity
+import com.vgb3.kstore.data.datasource.local.db.entities.VaultUpdateEntity
+import com.vgb3.kstore.data.model.VaultData
 import com.vgb3.kstore.data.model.output.VaultSummaryRowData
+import com.vgb3.kstore.data.utils.map.toVaultBankCardEntity
+import com.vgb3.kstore.data.utils.map.toVaultLoginEntity
+import com.vgb3.kstore.data.utils.map.toVaultSecureNoteEntity
+import com.vgb3.kstore.data.utils.map.toVaultUpdateEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -101,4 +108,31 @@ interface VaultDao {
     @Transaction
     @Query("SELECT * FROM vault_table WHERE id = :vaultId")
     fun observeVaultDetails(vaultId: Long): Flow<VaultItemDetailsEntity?>
+
+    @Update
+    suspend fun updateLoginEntity(login: VaultLoginEntity): Int
+
+    @Update
+    suspend fun updateSecureNoteEntity(secureNote: VaultSecureNoteEntity): Int
+
+    @Update
+    suspend fun updateBankCardEntity(bankCard: VaultBankCardEntity): Int
+
+    @Update(entity = VaultEntity::class)
+    suspend fun updateVaultEntity(vault: VaultUpdateEntity): Int
+
+    @Transaction
+    suspend fun updateVault(vaultData: VaultData): Boolean {
+        val parentUpdateResult = updateVaultEntity(vaultData.toVaultUpdateEntity())
+        if (parentUpdateResult == 0) return false
+        val childUpdateResult = when (vaultData) {
+            is VaultData.VaultLogin -> updateLoginEntity(vaultData.toVaultLoginEntity())
+            is VaultData.VaultSecureNote -> updateSecureNoteEntity(vaultData.toVaultSecureNoteEntity())
+            is VaultData.VaultBankCard -> updateBankCardEntity(vaultData.toVaultBankCardEntity())
+        }
+        check(childUpdateResult == 1) {
+            "Missing child record for vault item ${vaultData.id}"
+        }
+        return true
+    }
 }

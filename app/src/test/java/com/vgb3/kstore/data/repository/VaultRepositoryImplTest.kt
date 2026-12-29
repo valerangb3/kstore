@@ -7,6 +7,7 @@ import com.vgb3.kstore.data.model.VaultItemType
 import com.vgb3.kstore.data.model.output.VaultSummaryRowData
 import com.vgb3.kstore.data.utils.map.bankCardDetailsEntity
 import com.vgb3.kstore.data.utils.map.toVaultItemDetails
+import com.vgb3.kstore.domain.model.CreateVaultResult
 import com.vgb3.kstore.domain.model.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import com.vgb3.kstore.domain.model.output.VaultRecordType
@@ -73,7 +74,7 @@ class VaultRepositoryImplTest {
         } returns 1L
 
         val result = repository.createVaultItem(vaultItem)
-        Assert.assertEquals(1L, result)
+        Assert.assertEquals(CreateVaultResult.Saved(1L), result)
 
         coVerify(exactly = 1) {
             vaultDao.insertVaultLoginItem(expectedVaultEntity, expectedVaultLoginEntity)

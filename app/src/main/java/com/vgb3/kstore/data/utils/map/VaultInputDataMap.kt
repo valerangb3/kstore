@@ -4,6 +4,7 @@ import com.vgb3.kstore.data.datasource.local.db.entities.VaultBankCardEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultLoginEntity
 import com.vgb3.kstore.data.datasource.local.db.entities.VaultSecureNoteEntity
+import com.vgb3.kstore.data.datasource.local.db.entities.VaultUpdateEntity
 import com.vgb3.kstore.data.model.VaultData
 import com.vgb3.kstore.data.model.VaultItemType
 import com.vgb3.kstore.data.model.input.VaultSummaryData
@@ -86,3 +87,10 @@ fun VaultData.VaultSecureNote.toVaultSecureNoteEntity(): VaultSecureNoteEntity =
         vaultItemId = this.id,
         note = this.note
     )
+
+fun VaultData.toVaultUpdateEntity(): VaultUpdateEntity = VaultUpdateEntity(
+    id = this.id,
+    title = this.title,
+    updatedAt = this.updatedAt,
+    categoryId = this.categoryId,
+)

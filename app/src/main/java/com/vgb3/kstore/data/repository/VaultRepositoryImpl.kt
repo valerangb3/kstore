@@ -13,10 +13,13 @@ import com.vgb3.kstore.data.utils.map.toVaultLoginEntity
 import com.vgb3.kstore.data.utils.map.toVaultSecureNoteData
 import com.vgb3.kstore.data.utils.map.toVaultSecureNoteEntity
 import com.vgb3.kstore.data.utils.map.toVaultSummaryData
+import com.vgb3.kstore.domain.model.CreateVaultResult
+import com.vgb3.kstore.domain.model.UpdateVaultResult
 import com.vgb3.kstore.domain.model.VaultItem
 import com.vgb3.kstore.domain.model.output.VaultItemDetails
 import com.vgb3.kstore.domain.model.output.VaultItemSummary
 import com.vgb3.kstore.domain.repository.VaultRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -26,13 +29,16 @@ import kotlinx.coroutines.flow.map
 class VaultRepositoryImpl(
     private val vaultDao: VaultDao,
     private val coroutineDispatcher: CoroutineDispatcher = Dispatchers.IO
-): VaultRepository {
+) : VaultRepository {
 
     private suspend fun loadIcon() {
         //TODO need implement load icon
     }
 
-    private suspend fun createLoginItem(vaultEntity: VaultEntity, login: VaultItem.VaultLogin): Long {
+    private suspend fun createLoginItem(
+        vaultEntity: VaultEntity,
+        login: VaultItem.VaultLogin
+    ): Long {
         return vaultDao.insertVaultLoginItem(
             item = vaultEntity,
             login = login
@@ -41,7 +47,10 @@ class VaultRepositoryImpl(
         )
     }
 
-    private suspend fun createBankCardItem(vaultEntity: VaultEntity, bankCard: VaultItem.VaultBankCard): Long {
+    private suspend fun createBankCardItem(
+        vaultEntity: VaultEntity,
+        bankCard: VaultItem.VaultBankCard
+    ): Long {
         return vaultDao.insertVaultBankCardItem(
             item = vaultEntity,
             bankCard = bankCard
@@ -50,7 +59,10 @@ class VaultRepositoryImpl(
         )
     }
 
-    private suspend fun createSecureNoteItem(vaultEntity: VaultEntity, secureNote: VaultItem.VaultSecureNote): Long {
+    private suspend fun createSecureNoteItem(
+        vaultEntity: VaultEntity,
+        secureNote: VaultItem.VaultSecureNote
+    ): Long {
         return vaultDao.insertVaultSecureNoteItem(
             item = vaultEntity,
             secureNote = secureNote
@@ -62,12 +74,12 @@ class VaultRepositoryImpl(
     override fun getVaultSummaryItems(): Flow<List<VaultItemSummary>> {
         return vaultDao.getVaultSummaryItems()
             .map { vaultSummaryRow ->
-                vaultSummaryRow.map { row -> row.toVaultItemSummary()}
+                vaultSummaryRow.map { row -> row.toVaultItemSummary() }
             }
             .flowOn(coroutineDispatcher)
     }
 
-    override suspend fun createVaultItem(vaultItem: VaultItem): Long {
+    override suspend fun createVaultItem(vaultItem: VaultItem): CreateVaultResult {
         val type = when (vaultItem) {
             is VaultItem.VaultLogin -> VaultItemType.LOGIN
             is VaultItem.VaultBankCard -> VaultItemType.BANK_CARD
@@ -76,10 +88,18 @@ class VaultRepositoryImpl(
         val vaultEntity = vaultItem
             .toVaultSummaryData(type)
             .toVaultEntity()
-        return when(vaultItem) {
-            is VaultItem.VaultLogin -> createLoginItem(vaultEntity, vaultItem)
-            is VaultItem.VaultBankCard -> createBankCardItem(vaultEntity, vaultItem)
-            is VaultItem.VaultSecureNote -> createSecureNoteItem(vaultEntity, vaultItem)
+
+        return try {
+            val vaultId = when (vaultItem) {
+                is VaultItem.VaultLogin -> createLoginItem(vaultEntity, vaultItem)
+                is VaultItem.VaultBankCard -> createBankCardItem(vaultEntity, vaultItem)
+                is VaultItem.VaultSecureNote -> createSecureNoteItem(vaultEntity, vaultItem)
+            }
+            CreateVaultResult.Saved(vaultId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            CreateVaultResult.SavedFailed
         }
     }
 
@@ -92,5 +112,22 @@ class VaultRepositoryImpl(
             .observeVaultDetails(id)
             .map { it?.toVaultItemDetails() }
             .flowOn(coroutineDispatcher)
+    }
+
+    override suspend fun updateVaultItem(vaultItem: VaultItem): UpdateVaultResult {
+        val vaultData = when (vaultItem) {
+            is VaultItem.VaultLogin -> vaultItem.toVaultLoginData()
+            is VaultItem.VaultBankCard -> vaultItem.toVaultBankCardData()
+            is VaultItem.VaultSecureNote -> vaultItem.toVaultSecureNoteData()
+        }
+        return try {
+            val result = vaultDao.updateVault(vaultData)
+            if (result) UpdateVaultResult.UPDATED
+            else UpdateVaultResult.NOT_FOUND
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            UpdateVaultResult.UPDATE_FAILED
+        }
     }
 }

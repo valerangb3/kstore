@@ -151,13 +151,7 @@ class VaultInteractorImpl(
                 )
             }
         }
-        return withContext(coroutineDispatcher) {
-            try {
-                CreateVaultResult.Saved(vaultRepository.createVaultItem(item))
-            } catch (_: Exception) {
-                CreateVaultResult.SavedFailed
-            }
-        }
+        return vaultRepository.createVaultItem(item)
     }
 
     override fun validateField(field: VaultField, value: String): FieldErrorCode {
@@ -180,5 +174,6 @@ class VaultInteractorImpl(
         }
     }
 
-    override fun observeVaultItem(id: Long): Flow<VaultItemDetails?> = vaultRepository.observeVaultItem(id)
+    override fun observeVaultItem(id: Long): Flow<VaultItemDetails?> =
+        vaultRepository.observeVaultItem(id)
 }

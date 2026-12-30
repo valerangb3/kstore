@@ -8,6 +8,7 @@ import com.vgb3.kstore.data.model.VaultItemType
 import com.vgb3.kstore.data.model.output.VaultSummaryRowData
 import com.vgb3.kstore.data.utils.map.bankCardDetailsEntity
 import com.vgb3.kstore.data.utils.map.toVaultItemDetails
+import com.vgb3.kstore.domain.model.CardExpiry
 import com.vgb3.kstore.domain.model.CreateVaultResult
 import com.vgb3.kstore.domain.model.UpdateVaultResult
 import com.vgb3.kstore.domain.model.VaultItem
@@ -221,5 +222,47 @@ class VaultRepositoryImplTest {
 
         coVerify(exactly = 1) { vaultDao.updateVault(vaultData) }
         coVerify(exactly = 0) { vaultDao.insertVaultLoginItem(any(), any()) }
+    }
+
+    @Test
+    fun `should map bank card and return updated when vault item exists`() = runTest(context = testDispatcher) {
+        val createdAt = 1000L
+        val updatedAt = createdAt + 1000L
+
+        val vaultItem = VaultItem.VaultBankCard(
+            id = 42L,
+            title = "T-Bank",
+            cardNumber = "1234234534564567",
+            cardExpiry = CardExpiry(3, 12),
+            cardholderName = "Valery Petrov",
+            cvv = "099",
+            createdAt = createdAt,
+            updatedAt = updatedAt,
+            isFavorite = true,
+            categoryId = 1
+        )
+        val vaultData = VaultData.VaultBankCard(
+            id = 42L,
+            title = "T-Bank",
+            cardNumber = "1234234534564567",
+            expirationMonth = 3,
+            expirationYear = 12,
+            cardholderName = "Valery Petrov",
+            cvv = "099",
+            createdAt = createdAt,
+            updatedAt = updatedAt,
+            isFavorite = true,
+            categoryId = 1
+        )
+        val expected = UpdateVaultResult.UPDATED
+
+        coEvery { vaultDao.updateVault(vaultData) } returns true
+
+        val actual = repository.updateVaultItem(vaultItem)
+
+        Assert.assertEquals(expected, actual)
+
+        coVerify(exactly = 1) { vaultDao.updateVault(vaultData) }
+        coVerify(exactly = 0) { vaultDao.insertVaultBankCardItem(any(), any()) }
     }
 }
